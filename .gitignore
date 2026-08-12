@@ -1,0 +1,30 @@
+# ===== 任务说明文档(不入库) =====
+AIGC.md
+网站设计模板(统一投标标准).md
+
+# ===== 编译产物 =====
+/build/
+/release/
+schat.exe
+schat_dbg.exe
+*.exe
+
+# ===== 运行时数据(首次运行自动生成) =====
+/data/
+
+# ===== SQLite 下载包(源码在 third_party/sqlite, 已入库) =====
+sqlite-amalgamation-*.zip
+
+# ===== 测试残留 =====
+*.part
+tst*.exe
+test.db
+
+# ===== 编辑器/系统 =====
+.vscode/
+.idea/
+*.swp
+*.swo
+Thumbs.db
+Desktop.ini
+*.user

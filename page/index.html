@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SChat</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <style type="text/tailwindcss">
+    @theme {
+      --font-sans: 'Google Sans Flex', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+      --radius-sm: 0.25rem;
+      --radius-md: 0.5rem;
+      --radius-lg: 0.75rem;
+      --radius-xl: 1rem;
+
+      --color-canvas: hsl(240 6% 97%);
+      --color-panel: hsl(0 0% 100%);
+      --color-ink: hsl(240 6% 12%);
+      --color-muted: hsl(240 4% 44%);
+      --color-line: hsl(240 6% 85%);
+      --color-accent: hsl(220 55% 48%);
+      --color-accentfg: hsl(0 0% 99%);
+      --color-ok: hsl(152 55% 38%);
+      --color-danger: hsl(0 62% 48%);
+      --color-warn: hsl(38 70% 42%);
+    }
+
+    @custom-variant dark (&:where(.dark, .dark *));
+
+    .dark {
+      --color-canvas: hsl(240 7% 9%);
+      --color-panel: hsl(240 6% 13%);
+      --color-ink: hsl(240 5% 92%);
+      --color-muted: hsl(240 5% 60%);
+      --color-line: hsl(240 6% 26%);
+      --color-accent: hsl(220 60% 64%);
+      --color-accentfg: hsl(240 7% 10%);
+      --color-ok: hsl(152 55% 50%);
+      --color-danger: hsl(0 60% 62%);
+      --color-warn: hsl(38 80% 58%);
+    }
+  </style>
+</head>
+<body class="bg-canvas text-ink antialiased selection:bg-accent/20">
+
+  <!-- ===================== 登录页 ===================== -->
+  <div id="login-view" class="fixed inset-0 z-40 hidden items-center justify-center p-4">
+    <div class="w-full max-w-sm">
+      <div class="glass-border rounded-xl p-8 panel-inset">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-accent/10 text-accent">
+            <i data-lucide="message-square" class="h-5 w-5"></i>
+          </div>
+          <div>
+            <h1 class="text-lg font-semibold tracking-tight">SChat</h1>
+            <p class="text-xs text-muted">极轻量聊天室</p>
+          </div>
+        </div>
+        <div class="space-y-3">
+          <div>
+            <label for="nick-input" class="mb-1 block text-xs font-medium text-muted">昵称</label>
+            <input id="nick-input" type="text" maxlength="24" autocomplete="off" spellcheck="false"
+                   placeholder="输入你的昵称"
+                   class="w-full rounded-md border border-line/70 bg-panel px-3 py-2 text-sm outline-none transition-all duration-200 focus:border-accent/60 focus:ring-2 focus:ring-accent/20">
+          </div>
+          <div id="pass-wrap" class="hidden">
+            <label for="pass-input" class="mb-1 block text-xs font-medium text-muted">服主密码</label>
+            <input id="pass-input" type="password" autocomplete="current-password" placeholder="data\.env 中的 PASSWORD"
+                   class="w-full rounded-md border border-line/70 bg-panel px-3 py-2 text-sm outline-none transition-all duration-200 focus:border-accent/60 focus:ring-2 focus:ring-accent/20">
+          </div>
+          <button id="login-btn" type="button"
+                  class="flex w-full items-center justify-center gap-2 rounded-md bg-accent px-3 py-2 text-sm font-medium text-accentfg transition-all duration-200 hover:opacity-90 active:scale-[0.99] disabled:opacity-50">
+            <i data-lucide="log-in" class="h-4 w-4"></i>
+            <span>进入聊天室</span>
+          </button>
+          <p id="login-err" class="hidden text-xs text-danger"></p>
+        </div>
+      </div>
+      <p class="mt-4 text-center text-xs text-muted" id="login-server-info"></p>
+    </div>
+  </div>
+
+  <!-- ===================== 聊天页 ===================== -->
+  <div id="chat-view" class="hidden flex h-full flex-col">
+    <!-- 顶栏 -->
+    <header class="flex h-14 shrink-0 items-center justify-between border-b border-line/60 bg-panel/80 px-4 backdrop-blur">
+      <div class="flex min-w-0 items-center gap-2.5">
+        <div class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent/10 text-accent">
+          <i data-lucide="message-square" class="h-4 w-4"></i>
+        </div>
+        <h1 id="title-text" class="truncate text-[15px] font-semibold tracking-tight">SChat - </h1>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="ann-btn" type="button" title="查看公告"
+                class="inline-flex h-9 items-center gap-1.5 rounded-md border border-line/60 bg-panel px-2.5 text-sm text-muted transition-all duration-200 hover:bg-canvas hover:text-ink active:scale-95">
+          <i data-lucide="megaphone" class="h-4 w-4"></i>
+          <span class="hidden sm:inline">公告</span>
+        </button>
+        <button id="info-btn" type="button" title="群聊信息"
+                class="inline-flex h-9 items-center gap-1.5 rounded-md border border-line/60 bg-panel px-2.5 text-sm text-muted transition-all duration-200 hover:bg-canvas hover:text-ink active:scale-95">
+          <i data-lucide="users" class="h-4 w-4"></i>
+          <span class="hidden sm:inline">群聊信息</span>
+        </button>
+        <button id="theme-btn" type="button" title="切换深色模式"
+                class="inline-flex h-9 w-9 items-center justify-center rounded-md border border-line/60 bg-panel text-muted transition-all duration-200 hover:bg-canvas hover:text-ink active:scale-95">
+          <i data-lucide="moon" class="h-4 w-4"></i>
+        </button>
+        <button id="logout-btn" type="button" title="退出登录"
+                class="inline-flex h-9 w-9 items-center justify-center rounded-md border border-line/60 bg-panel text-muted transition-all duration-200 hover:bg-canvas hover:text-danger active:scale-95">
+          <i data-lucide="log-out" class="h-4 w-4"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- 群聊信息面板 -->
+    <div id="info-panel" class="pointer-events-none absolute right-4 top-16 z-30 hidden w-72 opacity-0">
+      <div class="glass-border rounded-xl p-4 panel-inset">
+        <div class="mb-3 flex items-center gap-2">
+          <i data-lucide="info" class="h-4 w-4 text-accent"></i>
+          <span class="text-sm font-semibold">群聊信息</span>
+        </div>
+        <div class="mb-3 space-y-1.5 rounded-lg border border-line/50 bg-canvas/60 p-3 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-muted">服务器名称</span>
+            <span class="font-medium" id="info-server-name"></span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-muted">端口</span>
+            <span class="font-mono text-xs" id="info-server-port"></span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-muted">地址</span>
+            <span class="font-mono text-xs" id="info-server-url"></span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-muted">当前在线</span>
+            <span class="font-medium text-ok" id="info-online-count">0</span>
+          </div>
+        </div>
+        <div class="mb-3 flex items-center justify-between">
+          <span class="text-xs font-medium text-muted">在线成员</span>
+          <button id="copy-url-btn" type="button" class="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs text-accent transition-colors hover:bg-accent/10">
+            <i data-lucide="copy" class="h-3 w-3"></i>复制地址
+          </button>
+        </div>
+        <div id="info-users" class="max-h-44 space-y-1 overflow-y-auto pr-1"></div>
+      </div>
+    </div>
+
+    <!-- 消息区 -->
+    <main id="msg-scroll" class="min-h-0 flex-1 overflow-y-auto px-4 py-4">
+      <div id="msg-list" class="mx-auto flex max-w-3xl flex-col gap-1.5"></div>
+    </main>
+
+    <!-- 上传进度条 -->
+    <div id="upload-strip" class="hidden shrink-0 border-t border-line/60 bg-panel/90 px-4 py-2 backdrop-blur">
+      <div class="mx-auto max-w-3xl">
+        <div class="mb-1.5 flex items-center justify-between gap-3">
+          <div class="flex min-w-0 items-center gap-2 text-xs">
+            <i data-lucide="upload" class="strip-pulse h-3.5 w-3.5 shrink-0 text-accent"></i>
+            <span id="upload-name" class="truncate font-medium"></span>
+            <span class="shrink-0 text-muted">上传中, 请不要关闭软件</span>
+          </div>
+          <div class="flex shrink-0 items-center gap-3">
+            <span id="upload-ratio" class="font-mono text-xs text-muted"></span>
+            <button id="upload-cancel" type="button"
+                    class="inline-flex items-center gap-1 rounded-md border border-line/60 bg-panel px-2 py-1 text-xs text-muted transition-all duration-200 hover:bg-canvas hover:text-danger active:scale-95">
+              <i data-lucide="x" class="h-3 w-3"></i>取消上传
+            </button>
+          </div>
+        </div>
+        <div class="h-1.5 w-full overflow-hidden rounded-full bg-line/40">
+          <div id="upload-bar" class="h-full w-0 rounded-full bg-accent transition-[width] duration-150"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 输入区 -->
+    <div class="shrink-0 border-t border-line/60 bg-panel/80 px-4 pb-3 pt-2 backdrop-blur">
+      <div class="mx-auto max-w-3xl">
+        <div id="img-chips" class="mb-2 hidden flex-wrap gap-2"></div>
+        <div class="flex items-end gap-2">
+          <div class="flex shrink-0 flex-col gap-1.5 pb-0.5">
+            <button id="img-btn" type="button" title="发送图片(可多选, 与文本混合)"
+                    class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-line/60 bg-panel text-muted transition-all duration-200 hover:bg-canvas hover:text-accent active:scale-95">
+              <i data-lucide="image-plus" class="h-4 w-4"></i>
+            </button>
+            <button id="file-btn" type="button" title="发送文件(单独发送)"
+                    class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-line/60 bg-panel text-muted transition-all duration-200 hover:bg-canvas hover:text-accent active:scale-95">
+              <i data-lucide="paperclip" class="h-4 w-4"></i>
+            </button>
+          </div>
+          <textarea id="msg-input" rows="1" maxlength="8000" placeholder="输入消息... (Enter 发送, Shift+Enter 换行)"
+                    class="max-h-40 min-h-[44px] flex-1 resize-none rounded-lg border border-line/70 bg-canvas px-3 py-2.5 text-sm leading-relaxed outline-none transition-all duration-200 focus:border-accent/60 focus:ring-2 focus:ring-accent/20"></textarea>
+          <button id="send-btn" type="button" title="发送"
+                  class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent text-accentfg transition-all duration-200 hover:opacity-90 active:scale-95 disabled:opacity-40">
+            <i data-lucide="send" class="h-4 w-4"></i>
+          </button>
+        </div>
+        <p class="mt-1.5 text-[11px] text-muted">
+          图片 &lt;10MB (png/jpg/webp/gif/ico) 可与文本一起发送; 其他文件 &lt;512MB 单独发送, 服务器保留 5 天
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== 公告弹窗 ===================== -->
+  <div id="ann-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div id="ann-backdrop" class="absolute inset-0 bg-black/40 backdrop-blur-sm"></div>
+    <div class="glass-border relative z-10 flex max-h-[80vh] w-full max-w-lg flex-col rounded-xl panel-inset">
+      <div class="flex items-center justify-between border-b border-line/50 px-5 py-3.5">
+        <div class="flex items-center gap-2">
+          <i data-lucide="megaphone" class="h-4 w-4 text-accent"></i>
+          <span class="text-sm font-semibold">公告</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="ann-new-btn" type="button"
+                  class="inline-flex items-center gap-1 rounded-md border border-line/60 bg-panel px-2.5 py-1.5 text-xs text-accent transition-all duration-200 hover:bg-canvas active:scale-95">
+            <i data-lucide="plus" class="h-3.5 w-3.5"></i>发布公告
+          </button>
+          <button id="ann-close-btn" type="button"
+                  class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted transition-colors hover:bg-canvas hover:text-ink">
+            <i data-lucide="x" class="h-4 w-4"></i>
+          </button>
+        </div>
+      </div>
+      <div id="ann-list" class="min-h-0 flex-1 space-y-3 overflow-y-auto px-5 py-4"></div>
+    </div>
+  </div>
+
+  <!-- ===================== 公告编辑器 ===================== -->
+  <div id="ann-edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div id="ann-edit-backdrop" class="absolute inset-0 bg-black/40 backdrop-blur-sm"></div>
+    <div class="glass-border relative z-10 w-full max-w-md rounded-xl p-5 panel-inset">
+      <h3 class="mb-4 flex items-center gap-2 text-sm font-semibold">
+        <i data-lucide="pencil-line" class="h-4 w-4 text-accent"></i>
+        <span id="ann-edit-title">发布公告</span>
+      </h3>
+      <input id="ann-edit-title-input" type="text" maxlength="60" placeholder="公告标题(1-60字符)"
+             class="mb-3 w-full rounded-md border border-line/70 bg-panel px-3 py-2 text-sm outline-none transition-all duration-200 focus:border-accent/60 focus:ring-2 focus:ring-accent/20">
+      <textarea id="ann-edit-content-input" rows="6" maxlength="10000" placeholder="公告内容"
+                class="mb-4 w-full resize-none rounded-md border border-line/70 bg-panel px-3 py-2 text-sm leading-relaxed outline-none transition-all duration-200 focus:border-accent/60 focus:ring-2 focus:ring-accent/20"></textarea>
+      <div class="flex justify-end gap-2">
+        <button id="ann-edit-cancel" type="button"
+                class="rounded-md border border-line/60 bg-panel px-3 py-1.5 text-sm text-muted transition-all duration-200 hover:bg-canvas active:scale-95">取消</button>
+        <button id="ann-edit-save" type="button"
+                class="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accentfg transition-all duration-200 hover:opacity-90 active:scale-95">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== 提示气泡 ===================== -->
+  <div id="toast-wrap" class="pointer-events-none fixed left-1/2 top-4 z-[60] flex -translate-x-1/2 flex-col items-center gap-2"></div>
+
+  <input id="img-input" type="file" accept=".png,.jpg,.jpeg,.webp,.gif,.ico" multiple class="hidden">
+  <input id="file-input" type="file" class="hidden">
+
+  <script src="resources/gsap.min.js"></script>
+  <script src="resources/lucide.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
