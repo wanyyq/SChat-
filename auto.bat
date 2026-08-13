@@ -49,6 +49,8 @@ if errorlevel 1 (
 )
 
 echo [4/4] 输出到 release 文件夹...
+taskkill /IM schat.exe /F >nul 2>nul
+timeout /t 1 /nobreak >nul
 if not exist "%REL%" mkdir "%REL%"
 copy /y "%TMP%\build\schat.exe" "%REL%\schat.exe" >nul
 if errorlevel 1 (

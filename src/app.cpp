@@ -7,6 +7,7 @@
 
 #include <winsock2.h>
 #include <windows.h>
+#include <iphlpapi.h>
 #include <cstdio>
 #include <cstring>
 #include <cstdlib>
@@ -460,6 +461,31 @@ static MsgContent validate_blocks(const Json& j, Session* s, bool allowFile) {
             Json nb = Json::obj();
             nb.put("t", Json::str("text"));
             nb.put("d", Json::str(txt));
+            // @提及: m 数组, 只接受当前在线成员的昵称
+            const Json* m = b.get("m");
+            if (m && m->is_arr()) {
+                if (m->a.empty() || m->a.size() > 20) { mc.err = "bad mentions"; return mc; }
+                Json outM = Json::arr();
+                EnterCriticalSection(&g_lock);
+                for (const Json& mm : m->a) {
+                    if (!mm.is_str()) { LeaveCriticalSection(&g_lock); mc.err = "bad mention"; return mc; }
+                    std::string name = trim(strip_all_controls(mm.str_val()));
+                    if (name.empty() || name.size() > 96 || !utf8_valid(name)) {
+                        LeaveCriticalSection(&g_lock);
+                        mc.err = "bad mention";
+                        return mc;
+                    }
+                    auto it = g_byNick.find(tolower_ascii(name));
+                    if (it == g_byNick.end() || !it->second || !it->second->wsAlive) {
+                        LeaveCriticalSection(&g_lock);
+                        mc.err = "mention not online";
+                        return mc;
+                    }
+                    outM.push(Json::str(it->second->nick));
+                }
+                LeaveCriticalSection(&g_lock);
+                nb.put("m", outM);
+            }
             out.push(nb);
             if (!trim(txt).empty()) hasText = true;
         } else if (typ == "img") {
@@ -1045,11 +1071,16 @@ static void ws_send_err(NetConn* c, const std::string& msg) {
 
 static void handle_ws_connection(NetConn* c, Session* s, SOCKET raw) {
     s->grab();
+    // If this session already has a live WS (e.g. stale connection after reconnect),
+    // kick the old socket; the old thread will see s->ws != its conn and exit quietly.
+    SOCKET old = INVALID_SOCKET;
     EnterCriticalSection(&s->lock);
+    if (s->wsAlive && s->ws && s->ws != c) old = s->sock;
     s->ws = c;
     s->sock = raw;
     s->wsAlive = true;
     LeaveCriticalSection(&s->lock);
+    if (old != INVALID_SOCKET) closesocket(old);
 
     Json snap = Json::obj();
     snap.put("op", Json::str("snap"));
@@ -1135,16 +1166,24 @@ static void handle_ws_connection(NetConn* c, Session* s, SOCKET raw) {
         }
     }
 
-    EnterCriticalSection(&g_lock);
-    s->wsAlive = false;
-    g_byNick.erase(tolower_ascii(s->nick));
-    bool last = g_sessions.find(s->token) != g_sessions.end();
-    LeaveCriticalSection(&g_lock);
+    // Only the connection that currently owns the session cleans up its state;
+    // stale connections that were replaced just exit without touching anything.
     EnterCriticalSection(&s->lock);
-    s->ws = NULL;
-    s->sock = INVALID_SOCKET;
+    bool isMine = (s->ws == c);
+    if (isMine) {
+        s->wsAlive = false;
+        s->ws = NULL;
+        s->sock = INVALID_SOCKET;
+    }
     LeaveCriticalSection(&s->lock);
-    if (last) notify_users();
+    if (isMine) {
+        EnterCriticalSection(&g_lock);
+        auto it = g_byNick.find(tolower_ascii(s->nick));
+        if (it != g_byNick.end() && it->second == s) g_byNick.erase(it);
+        bool last = g_sessions.find(s->token) != g_sessions.end();
+        LeaveCriticalSection(&g_lock);
+        if (last) notify_users();
+    }
     s->drop();
 }
 
@@ -1152,11 +1191,18 @@ static void handle_ws_connection(NetConn* c, Session* s, SOCKET raw) {
 // Static files
 // ---------------------------------------------------------------------------
 
+static std::string res_content_type(const std::string& url) {
+    if (url == "/") return "text/html; charset=utf-8";
+    if (url.size() > 3 && url.compare(url.size() - 3, 3, ".js") == 0) return "text/javascript; charset=utf-8";
+    if (url.size() > 4 && url.compare(url.size() - 4, 4, ".css") == 0) return "text/css; charset=utf-8";
+    if (url.size() > 5 && url.compare(url.size() - 5, 5, ".woff") == 0) return "font/woff";
+    return "application/octet-stream";
+}
+
 static void serve_static(NetConn* c, const std::string& path) {
     for (int i = 0; i < g_res_count; i++) {
         if (path == g_res[i].url) {
-            std::string ext = lower_ext(g_res[i].url);
-            response(c, 200, content_type_for_ext(ext), g_res[i].data, g_res[i].len, false);
+            response(c, 200, res_content_type(g_res[i].url), g_res[i].data, g_res[i].len, false);
             return;
         }
     }
@@ -1343,6 +1389,37 @@ static DWORD WINAPI cleanup_thread_fn(LPVOID) {
 // Server entry
 // ---------------------------------------------------------------------------
 
+// exeDir comes from GetModuleFileNameA (ACP bytes); console is UTF-8 -> convert for display
+static std::string acp_to_utf8(const std::string& s) {
+    int wlen = MultiByteToWideChar(CP_ACP, 0, s.c_str(), -1, NULL, 0);
+    if (wlen <= 0) return s;
+    std::vector<wchar_t> w((size_t)wlen);
+    MultiByteToWideChar(CP_ACP, 0, s.c_str(), -1, w.data(), wlen);
+    int ulen = WideCharToMultiByte(CP_UTF8, 0, w.data(), -1, NULL, 0, NULL, NULL);
+    if (ulen <= 0) return s;
+    std::string out((size_t)ulen - 1, '\0');
+    WideCharToMultiByte(CP_UTF8, 0, w.data(), -1, &out[0], ulen, NULL, NULL);
+    return out;
+}
+
+static std::vector<std::string> local_ipv4s() {    std::vector<std::string> out;
+    ULONG size = 0;
+    if (GetAdaptersAddresses(AF_INET, 0, NULL, NULL, &size) != ERROR_BUFFER_OVERFLOW || size == 0) return out;
+    std::vector<BYTE> buf(size);
+    PIP_ADAPTER_ADDRESSES aa = (PIP_ADAPTER_ADDRESSES)buf.data();
+    if (GetAdaptersAddresses(AF_INET, 0, NULL, aa, &size) != NO_ERROR) return out;
+    for (; aa; aa = aa->Next) {
+        if (aa->OperStatus != IfOperStatusUp) continue;
+        for (PIP_ADAPTER_UNICAST_ADDRESS ua = aa->FirstUnicastAddress; ua; ua = ua->Next) {
+            sockaddr_in* sa = (sockaddr_in*)ua->Address.lpSockaddr;
+            char str[64];
+            const char* p = inet_ntoa(sa->sin_addr);
+            if (p) { snprintf(str, sizeof(str), "%s", p); out.push_back(str); }
+        }
+    }
+    return out;
+}
+
 static DWORD WINAPI conn_thread_fn(LPVOID p) {
     SOCKET s = (SOCKET)(uintptr_t)p;
     connection_thread(s);
@@ -1407,10 +1484,15 @@ int server_run(const std::string& exeDir) {
     printf("============================================\n");
     printf("  SChat 聊天室服务器已启动\n");
     printf("  名称: %s\n", g_serverName.c_str());
-    printf("  地址: https://127.0.0.1:%d\n", g_port);
+    printf("  访问地址:\n");
+    printf("    http://127.0.0.1:%d\n", g_port);
+    for (const std::string& ip : local_ipv4s()) {
+        if (ip != "127.0.0.1") printf("    http://%s:%d\n", ip.c_str(), g_port);
+    }
     printf("  服主密码: %s (见 data\\.env)\n", g_adminPass.c_str());
-    printf("  数据目录: %s\n", g_dataDir.c_str());
+    printf("  数据目录: %s\n", acp_to_utf8(g_dataDir).c_str());
     printf("============================================\n");
+    fflush(stdout);
 
     for (;;) {
         SOCKET s = accept(listener, NULL, NULL);

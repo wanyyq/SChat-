@@ -156,7 +156,8 @@ async function doLogin() {
     localStorage.setItem('schat_token', state.token);
     localStorage.setItem('schat_nick', state.nick);
     showChat();
-    if (j.recent && j.recent.length) { state.images = []; j.recent.forEach((m) => renderMessage(m, true)); }
+    if (j.recent && j.recent.length) { state.images = []; j.recent.forEach((m) => renderMessage(m, true, true)); }
+    scrollToBottom();
     connectWs();
   } catch (e) {
     showLoginErr(e.message);
@@ -205,7 +206,7 @@ async function logout() {
 /* ---------------- WebSocket ---------------- */
 
 function connectWs() {
-  if (state.ws) { try { state.ws.close(); } catch (e) {} }
+  if (state.ws) { try { state.ws.onclose = null; state.ws.close(); } catch (e) {} }
   const proto = location.protocol === 'https:' ? 'wss' : 'ws';
   let ws;
   try {
@@ -222,6 +223,7 @@ function connectWs() {
   };
 
   ws.onmessage = (ev) => {
+    if (state.ws !== ws) return; // stale connection
     let j;
     try { j = JSON.parse(ev.data); } catch (e) { return; }
     if (!j || !j.op) return;
@@ -240,13 +242,14 @@ function connectWs() {
         break;
       case 'msg':
       case 'file':
-        renderMessage(j, true);
+        renderMessage(j, true, false);
         break;
       case 'ack':
         markSent(j.mid);
         break;
       case 'anns':
         if (!$('#ann-modal').classList.contains('hidden')) loadAnnouncements();
+        else checkAnnouncements();
         break;
       case 'ping':
         sendWs({ op: 'ping' });
@@ -265,6 +268,7 @@ function connectWs() {
   };
 
   ws.onclose = () => {
+    if (state.ws !== ws) return; // replaced by a newer connection
     state.connected = false;
     state.online = [];
     renderInfoUsers();
@@ -309,35 +313,111 @@ const fileIcons = {
   mp3: 'file-audio', wav: 'file-audio', flac: 'file-audio', m4a: 'file-audio', aac: 'file-audio', ogg: 'file-audio', opus: 'file-audio', wma: 'file-audio',
 };
 
-function renderBlocks(container, blocks) {
+const VIDEO_EXTS = ['mp4', 'webm', 'm4v', 'mov', 'wmv', 'flv', 'avi', 'mkv', 'ts', '3gp'];
+const AUDIO_EXTS = ['mp3', 'wav', 'flac', 'm4a', 'aac', 'ogg', 'opus', 'wma'];
+
+// 链接高亮: 仅识别 http/https 完整 URL, 用 DOM API 安全构建
+function renderTextWithLinks(container, text) {
+  const urlRe = /https?:\/\/[^\s<>"'`]+/g;
+  let last = 0;
+  let m;
+  while ((m = urlRe.exec(text)) !== null) {
+    if (m.index > last) container.appendChild(document.createTextNode(text.slice(last, m.index)));
+    const a = document.createElement('a');
+    a.href = m[0];
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.className = 'break-all text-accent underline decoration-accent/40 underline-offset-2 transition-colors hover:decoration-accent';
+    a.textContent = m[0];
+    container.appendChild(a);
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) container.appendChild(document.createTextNode(text.slice(last)));
+}
+
+// 页内图片预览
+function previewImage(src) {
+  const overlay = document.createElement('div');
+  overlay.className = 'fixed inset-0 z-[70] flex cursor-zoom-out items-center justify-center bg-black/85 p-6 backdrop-blur-sm';
+  const img = document.createElement('img');
+  img.className = 'max-h-full max-w-full rounded-lg object-contain shadow-2xl';
+  img.src = src;
+  img.alt = '预览';
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-white transition-colors hover:bg-white/20';
+  const xic = document.createElement('i');
+  xic.dataset.lucide = 'x';
+  xic.className = 'h-5 w-5';
+  closeBtn.appendChild(xic);
+  closeBtn.addEventListener('click', (e) => { e.stopPropagation(); overlay.remove(); });
+  overlay.appendChild(img);
+  overlay.appendChild(closeBtn);
+  overlay.addEventListener('click', () => overlay.remove());
+  document.body.appendChild(overlay);
+  lucide.createIcons();
+}
+
+function renderBlocks(container, blocks, mine) {
   for (const b of blocks) {
     if (!b || typeof b !== 'object') continue;
     if (b.t === 'text') {
       const p = document.createElement('div');
       p.className = 'msg-text text-sm leading-relaxed';
-      p.textContent = b.d || '';
+      renderTextWithLinks(p, b.d || '');
       container.appendChild(p);
     } else if (b.t === 'img') {
       const img = document.createElement('img');
-      img.className = 'mt-1.5 block max-h-80 w-auto max-w-full cursor-pointer rounded-lg border border-line/40 object-contain';
-      img.src = '/f/' + encodeURIComponent(b.id);
+      img.className = 'mt-1.5 block max-h-80 w-auto max-w-full cursor-zoom-in rounded-lg border border-line/40 object-contain transition-opacity duration-200 hover:opacity-90';
+      const src = '/f/' + encodeURIComponent(b.id);
+      img.src = src;
       img.loading = 'lazy';
       img.alt = '图片';
-      img.addEventListener('click', () => window.open('/f/' + encodeURIComponent(b.id), '_blank'));
+      img.addEventListener('click', () => previewImage(src));
+      img.addEventListener('load', scrollToBottom);
       container.appendChild(img);
     } else if (b.t === 'file') {
-      container.appendChild(fileCard(b.id, b.name, b.size));
+      container.appendChild(fileCard(b.id, b.name, b.size, mine));
     }
   }
 }
 
-function fileCard(fid, name, size) {
+function fileCard(fid, name, size, mine) {
   const ext = extOf(name);
+  const src = '/f/' + encodeURIComponent(fid);
+  const wrap = document.createElement('div');
+  wrap.className = 'mt-1.5';
+
+  if (VIDEO_EXTS.includes(ext)) {
+    const video = document.createElement('video');
+    video.className = 'max-h-72 w-full max-w-sm rounded-lg border border-line/40 bg-black/90';
+    video.src = src;
+    video.controls = true;
+    video.preload = 'metadata';
+    video.playsInline = true;
+    wrap.appendChild(video);
+    wrap.appendChild(fileMetaRow(fid, name, size, mine));
+    return wrap;
+  }
+  if (AUDIO_EXTS.includes(ext)) {
+    const audio = document.createElement('audio');
+    audio.className = 'w-full max-w-sm';
+    audio.src = src;
+    audio.controls = true;
+    audio.preload = 'metadata';
+    wrap.appendChild(audio);
+    wrap.appendChild(fileMetaRow(fid, name, size, mine));
+    return wrap;
+  }
+
   const icon = fileIcons[ext] || 'file';
   const card = document.createElement('div');
-  card.className = 'mt-1.5 flex max-w-[280px] items-center gap-3 rounded-lg border border-line/50 bg-canvas/70 px-3 py-2.5 transition-all duration-200 hover:border-line';
+  card.className = 'flex max-w-[280px] items-center gap-3 rounded-lg border px-3 py-2.5 transition-all duration-200 ' +
+    (mine
+      ? 'border-white/20 bg-white/10 hover:border-white/30'
+      : 'border-line/50 bg-canvas/70 hover:border-line');
   const icWrap = document.createElement('div');
-  icWrap.className = 'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-accent/10 text-accent';
+  icWrap.className = 'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md ' + (mine ? 'bg-white/15 text-white' : 'bg-accent/10 text-accent');
   const ic = document.createElement('i');
   ic.dataset.lucide = icon;
   ic.className = 'h-4 w-4';
@@ -346,25 +426,47 @@ function fileCard(fid, name, size) {
   const mid = document.createElement('div');
   mid.className = 'min-w-0 flex-1';
   const nm = document.createElement('div');
-  nm.className = 'truncate text-xs font-medium';
+  nm.className = 'truncate text-xs font-medium ' + (mine ? 'text-white' : '');
   nm.textContent = name || '文件';
   const sz = document.createElement('div');
-  sz.className = 'text-[11px] text-muted';
+  sz.className = 'text-[11px] ' + (mine ? 'text-white/70' : 'text-muted');
   sz.textContent = fmtSize(size || 0);
   mid.appendChild(nm);
   mid.appendChild(sz);
   card.appendChild(mid);
   const dl = document.createElement('a');
-  dl.href = '/f/' + encodeURIComponent(fid) + '?d=1';
+  dl.href = src + '?d=1';
   dl.download = name || '';
-  dl.className = 'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-canvas hover:text-accent';
+  dl.className = 'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition-colors ' + (mine ? 'text-white/80 hover:bg-white/10 hover:text-white' : 'text-muted hover:bg-canvas hover:text-accent');
   const dlIc = document.createElement('i');
   dlIc.dataset.lucide = 'download';
   dlIc.className = 'h-4 w-4';
   dl.appendChild(dlIc);
   card.appendChild(dl);
   lucide.createIcons({}, card);
-  return card;
+  wrap.appendChild(card);
+  return wrap;
+}
+
+function fileMetaRow(fid, name, size, mine) {
+  const row = document.createElement('div');
+  row.className = 'mt-1 flex max-w-sm items-center gap-2';
+  const nm = document.createElement('span');
+  nm.className = 'min-w-0 flex-1 truncate text-[11px] ' + (mine ? 'text-white/70' : 'text-muted');
+  nm.textContent = (name || '文件') + ' · ' + fmtSize(size || 0);
+  row.appendChild(nm);
+  const dl = document.createElement('a');
+  dl.href = '/f/' + encodeURIComponent(fid) + '?d=1';
+  dl.download = name || '';
+  dl.className = 'inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] transition-colors ' + (mine ? 'text-white hover:bg-white/10' : 'text-accent hover:bg-accent/10');
+  const dlIc = document.createElement('i');
+  dlIc.dataset.lucide = 'download';
+  dlIc.className = 'h-3 w-3';
+  dl.appendChild(dlIc);
+  dl.appendChild(document.createTextNode('下载'));
+  row.appendChild(dl);
+  lucide.createIcons({}, row);
+  return row;
 }
 
 function msgBubble(meta) {
@@ -372,11 +474,20 @@ function msgBubble(meta) {
   const mine = meta.from === state.nick;
   row.className = 'flex gap-2.5 ' + (mine ? 'justify-end' : 'justify-start');
 
-  const avatar = document.createElement('div');
-  avatar.className = 'mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-semibold text-white';
-  avatar.style.backgroundColor = avatarColor(meta.from);
-  avatar.textContent = (meta.from || '?').slice(0, 1).toUpperCase();
-  row.appendChild(avatar);
+  if (!mine) {
+    const avatar = document.createElement('div');
+    avatar.className = 'mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-semibold text-white';
+    avatar.style.backgroundColor = avatarColor(meta.from);
+    avatar.textContent = (meta.from || '?').slice(0, 1).toUpperCase();
+    row.appendChild(avatar);
+  }
+
+  // @提及: 被 @ 到的人看到红框/红字/淡红背景
+  const mentions = (meta.blocks || []).reduce((acc, b) => {
+    if (b && b.t === 'text' && Array.isArray(b.m)) acc.push(...b.m);
+    return acc;
+  }, []);
+  const mentioned = mentions.some((n) => String(n).toLowerCase() === String(state.nick).toLowerCase());
 
   const body = document.createElement('div');
   body.className = 'flex max-w-[75%] flex-col ' + (mine ? 'items-end' : 'items-start');
@@ -397,26 +508,36 @@ function msgBubble(meta) {
   bubble.className = 'rounded-lg px-3 py-2 ' + (mine
     ? 'rounded-tr-sm bg-accent text-accentfg'
     : 'rounded-tl-sm border border-line/50 bg-panel panel-inset text-ink');
+  if (mentioned) {
+    bubble.className += ' !border-2 !border-danger/70 !bg-danger/10 !text-danger';
+  }
   if (meta.statusEl) bubble.appendChild(meta.statusEl);
-  renderBlocks(bubble, meta.blocks);
+  renderBlocks(bubble, meta.blocks, mine);
   body.appendChild(bubble);
 
   row.appendChild(body);
   return { row, body };
 }
 
+function scrollToBottom() {
+  const sc = $('#msg-scroll');
+  requestAnimationFrame(() => { sc.scrollTop = sc.scrollHeight; });
+  setTimeout(() => { sc.scrollTop = sc.scrollHeight; }, 60);
+}
+
 function appendMsgEl(el, animate) {
   const list = $('#msg-list');
   list.appendChild(el);
-  const sc = $('#msg-scroll');
-  sc.scrollTop = sc.scrollHeight;
+  scrollToBottom();
   if (animate && window.gsap) {
     gsap.fromTo(el, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.25, ease: 'power2.out' });
   }
 }
 
-function renderMessage(m, animate) {
-  if (m.mid && state.sending.has(m.mid)) return; // 自己刚发的, 等 ack
+// showSelf: 历史消息(true, 显示自己的) / 实时广播(false, 自己的消息已乐观渲染, 跳过防止重复)
+function renderMessage(m, animate, showSelf) {
+  if (!showSelf && m.from === state.nick) return;
+  if (m.mid && state.sending.has(m.mid)) return; // 乐观渲染中, 跳过
   let blocks = m.blocks;
   if (typeof m.content === 'string') {
     try { blocks = JSON.parse(m.content); } catch (e) { blocks = null; }
@@ -440,13 +561,32 @@ function statusEl(kind) {
   return el;
 }
 
+// 解析 @提及: 仅匹配在线成员昵称
+function parseMentions(text) {
+  const found = [];
+  const re = /@([^\s@]+)/g;
+  let m;
+  while ((m = re.exec(text)) !== null) {
+    const name = m[1];
+    const hit = state.online.find((n) => String(n).toLowerCase() === String(name).toLowerCase());
+    if (hit && !found.includes(hit)) found.push(hit);
+    if (found.length >= 20) break;
+  }
+  return found;
+}
+
 function sendMessage() {
   const text = $('#msg-input').value.replace(/\s+$/, '').replace(/^\s+/, '');
   const imgs = state.images.slice();
   if (!text && !imgs.length) return;
 
   const blocks = [];
-  if (text) blocks.push({ t: 'text', d: text });
+  if (text) {
+    const tb = { t: 'text', d: text };
+    const mentions = parseMentions(text);
+    if (mentions.length) tb.m = mentions;
+    blocks.push(tb);
+  }
   imgs.forEach((im) => blocks.push({ t: 'img', id: im.id }));
 
   const mid = randHex(16);
@@ -561,7 +701,7 @@ async function handleBigFile(file) {
   try {
     const j = await upload('file', file);
     const mid = randHex(16);
-    const blocks = [{ t: 'file', id: j.id }];
+    const blocks = [{ t: 'file', id: j.id, name: j.orig, size: j.size }];
     const { row, body } = msgBubble({ from: state.nick, ts: Math.floor(Date.now() / 1000), blocks: blocks.concat([]), statusEl: statusEl('sending') });
     appendMsgEl(row, true);
     state.sending.set(mid, { row });
@@ -706,7 +846,30 @@ function toggleInfoPanel(force) {
 
 /* ---------------- 公告 ---------------- */
 
-async function loadAnnouncements() {
+let lastAnnId = parseInt(localStorage.getItem('schat_last_ann') || '0', 10) || 0;
+
+function showAnnDot() {
+  $('#ann-dot').classList.remove('hidden');
+}
+
+function hideAnnDot() {
+  $('#ann-dot').classList.add('hidden');
+}
+
+// 检查是否有新公告 -> 显示红点
+async function checkAnnouncements() {
+  try {
+    const j = await api('/api/announcements');
+    const list = j.list || [];
+    let maxId = 0;
+    for (const a of list) if (a.id > maxId) maxId = a.id;
+    if (maxId > lastAnnId) showAnnDot();
+  } catch (e) { /* ignore */ }
+}
+
+function markAnnRead() {
+  // 更新已读进度(由 loadAnnouncements 渲染后处理)
+}async function loadAnnouncements() {
   const list = $('#ann-list');
   list.innerHTML = '';
   let items = [];
@@ -717,6 +880,13 @@ async function loadAnnouncements() {
     toast('公告加载失败', 'error');
     return;
   }
+  let maxId = 0;
+  for (const a of items) if (a.id > maxId) maxId = a.id;
+  if (maxId > lastAnnId) {
+    lastAnnId = maxId;
+    localStorage.setItem('schat_last_ann', String(maxId));
+  }
+  hideAnnDot();
   if (!items.length) {
     const empty = document.createElement('div');
     empty.className = 'py-10 text-center text-sm text-muted';
@@ -947,17 +1117,33 @@ async function boot() {
   if (resumed) {
     showChat();
     connectWs();
+    checkAnnouncements();
     try {
       const j = await api('/api/state');
       if (j && j.ok) {
         state.online = j.online || [];
         renderInfoUsers();
-        if (j.recent && j.recent.length) j.recent.forEach((m) => renderMessage(m, true));
+        if (j.recent && j.recent.length) j.recent.forEach((m) => renderMessage(m, true, true));
+        scrollToBottom();
       }
     } catch (e) { /* ignore */ }
   } else {
     showLogin();
   }
 }
+
+// 页面从后台恢复时刷新在线列表, 避免节能挂起后列表与实际不符
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && state.token) {
+    api('/api/state').then((j) => {
+      if (j && j.ok) {
+        state.online = j.online || [];
+        renderInfoUsers();
+        if (!$('#ann-modal').classList.contains('hidden')) loadAnnouncements();
+        else checkAnnouncements();
+      }
+    }).catch(() => {});
+  }
+});
 
 boot();

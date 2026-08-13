@@ -75,14 +75,14 @@ target_link_libraries(schat PRIVATE schat_res schat_sqlite)
 
 if(MINGW)
   target_compile_options(schat PRIVATE
-    -Os -s -fno-rtti -fno-exceptions -ffunction-sections -fdata-sections -Wall -Wextra -Wno-unused-parameter
+    -Os -s -fno-rtti -fno-exceptions -ffunction-sections -fdata-sections -fexec-charset=UTF-8 -Wall -Wextra -Wno-unused-parameter
   )
   target_link_options(schat PRIVATE -s -static -Wl,--gc-sections -Wl,--stack=1048576)
-  target_link_libraries(schat PRIVATE ws2_32 bcrypt)
+  target_link_libraries(schat PRIVATE ws2_32 bcrypt iphlpapi)
 elseif(MSVC)
   target_compile_options(schat PRIVATE /O1 /GL /GS- /Gy /EHsc)
   target_link_options(schat PRIVATE /LTCG /OPT:REF /OPT:ICF)
-  target_link_libraries(schat PRIVATE ws2_32 bcrypt)
+  target_link_libraries(schat PRIVATE ws2_32 bcrypt iphlpapi)
 endif()
 
 # copy to project root next to data/
