@@ -867,9 +867,10 @@ async function checkAnnouncements() {
   } catch (e) { /* ignore */ }
 }
 
-function markAnnRead() {
-  // 更新已读进度(由 loadAnnouncements 渲染后处理)
-}async function loadAnnouncements() {
+let annLoadSeq = 0;
+
+async function loadAnnouncements() {
+  const seq = ++annLoadSeq;
   const list = $('#ann-list');
   list.innerHTML = '';
   let items = [];
@@ -880,6 +881,7 @@ function markAnnRead() {
     toast('公告加载失败', 'error');
     return;
   }
+  if (seq !== annLoadSeq) return; // 已有更新的加载请求, 丢弃本次结果防止重复渲染
   let maxId = 0;
   for (const a of items) if (a.id > maxId) maxId = a.id;
   if (maxId > lastAnnId) {
@@ -982,10 +984,14 @@ function closeAnnEditor() {
   $('#ann-edit-modal').classList.remove('flex');
 }
 
+let annSaving = false;
+
 async function saveAnnouncement() {
+  if (annSaving) return; // 防止重复提交
+  annSaving = true;
   const title = $('#ann-edit-title-input').value.trim();
   const content = $('#ann-edit-content-input').value.trim();
-  if (!title || !content) { toast('标题和内容不能为空', 'error'); return; }
+  if (!title || !content) { annSaving = false; toast('标题和内容不能为空', 'error'); return; }
   try {
     if (state.annEditId) {
       await api('/api/announcements/' + state.annEditId, { method: 'PUT', body: JSON.stringify({ title, content }) });
@@ -998,6 +1004,8 @@ async function saveAnnouncement() {
     loadAnnouncements();
   } catch (e) {
     toast('保存失败: ' + e.message, 'error');
+  } finally {
+    annSaving = false;
   }
 }
 
