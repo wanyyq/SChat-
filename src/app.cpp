@@ -157,6 +157,7 @@ static void response(NetConn* c, int status, const std::string& ctype, const voi
     head += "Content-Type: " + ctype + "\r\n";
     head += "Content-Length: " + std::to_string(bodyLen) + "\r\n";
     head += "Connection: keep-alive\r\n";
+    head += "Access-Control-Allow-Origin: *\r\n";
     head += "X-Content-Type-Options: nosniff\r\n";
     head += "Referrer-Policy: no-referrer\r\n";
     head += "X-Frame-Options: SAMEORIGIN\r\n";
@@ -644,6 +645,7 @@ static void handle_api_login(NetConn* c, const HttpReq& req, const std::string& 
     head += "Content-Type: application/json; charset=utf-8\r\n";
     head += "Content-Length: " + std::to_string(resp.size()) + "\r\n";
     head += "Connection: keep-alive\r\n";
+    head += "Access-Control-Allow-Origin: *\r\n";
     head += "Set-Cookie: schat=" + s->token + "; Path=/; HttpOnly; SameSite=Strict; Max-Age=2592000\r\n";
     head += "X-Content-Type-Options: nosniff\r\n";
     head += "Cache-Control: no-store\r\n";
@@ -1335,6 +1337,18 @@ static void connection_thread(SOCKET raw) {
                 continue;
             }
             response_status(c, 404);
+            continue;
+        }
+
+        if (req.method == "OPTIONS") {
+            // CORS preflight (covers proxies/extensions/cross-origin setups)
+            std::string head = "HTTP/1.1 204 No Content\r\n";
+            head += "Access-Control-Allow-Origin: *\r\n";
+            head += "Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS\r\n";
+            head += "Access-Control-Allow-Headers: Content-Type, X-Auth-Token, X-Upload-Name\r\n";
+            head += "Access-Control-Max-Age: 86400\r\n";
+            head += "Connection: keep-alive\r\n\r\n";
+            net_write(c, head.data(), (int)head.size());
             continue;
         }
 
