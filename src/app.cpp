@@ -659,7 +659,8 @@ static void handle_api_logout(NetConn* c, const HttpReq& req) {
     if (!s) { response_json(c, 401, err_json("no session")); return; }
     EnterCriticalSection(&g_lock);
     g_sessions.erase(s->token);
-    g_byNick.erase(tolower_ascii(s->nick));
+    auto it = g_byNick.find(tolower_ascii(s->nick));
+    if (it != g_byNick.end() && it->second == s) g_byNick.erase(it);
     LeaveCriticalSection(&g_lock);
     kick_session(s);
     s->drop();
@@ -1082,6 +1083,23 @@ static void handle_ws_connection(NetConn* c, Session* s, SOCKET raw) {
     LeaveCriticalSection(&s->lock);
     if (old != INVALID_SOCKET) closesocket(old);
 
+    // (Re)join the online registry. A session restored via token (page refresh)
+    // is no longer in g_byNick; without this it would never receive broadcasts.
+    EnterCriticalSection(&g_lock);
+    {
+        auto it = g_byNick.find(tolower_ascii(s->nick));
+        if (it != g_byNick.end() && it->second != s && it->second && it->second->wsAlive) {
+            // same nick, different live session: kick it
+            SOCKET other = INVALID_SOCKET;
+            EnterCriticalSection(&it->second->lock);
+            other = it->second->sock;
+            LeaveCriticalSection(&it->second->lock);
+            if (other != INVALID_SOCKET) closesocket(other);
+        }
+        g_byNick[tolower_ascii(s->nick)] = s;
+    }
+    LeaveCriticalSection(&g_lock);
+
     Json snap = Json::obj();
     snap.put("op", Json::str("snap"));
     snap.put("you", Json::str(s->nick));
@@ -1370,7 +1388,8 @@ static DWORD WINAPI cleanup_thread_fn(LPVOID) {
             Session* s = it->second;
             bool remove = !s->wsAlive && now - s->lastSeen > 600;
             if (remove) {
-                g_byNick.erase(tolower_ascii(s->nick));
+                auto it2 = g_byNick.find(tolower_ascii(s->nick));
+                if (it2 != g_byNick.end() && it2->second == s) g_byNick.erase(it2);
                 stale.push_back(it->first);
                 it = g_sessions.erase(it);
             } else {
