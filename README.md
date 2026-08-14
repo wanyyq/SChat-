@@ -1,16 +1,16 @@
 <p align="center">
-  <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc4ODAnIGhlaWdodD0nMTgwJyB2aWV3Qm94PScwIDAgODgwIDE4MCc+CiAgPHJlY3Qgd2lkdGg9Jzg4MCcgaGVpZ2h0PScxODAnIGZpbGw9JyMwMDc4ZDcnLz4KICA8dGV4dCB4PSc0NDAnIHk9Jzg0JyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBmb250LWZhbWlseT0nU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmJyBmb250LXNpemU9JzY0JyBmb250LXdlaWdodD0nNjAwJyBmaWxsPScjZmZmZmZmJz5TQ2hhdDwvdGV4dD4KICA8dGV4dCB4PSc0NDAnIHk9JzEyNCcgdGV4dC1hbmNob3I9J21pZGRsZScgZm9udC1mYW1pbHk9J01pY3Jvc29mdCBZYUhlaSwgUGluZ0ZhbmcgU0MsIHNhbnMtc2VyaWYnIGZvbnQtc2l6ZT0nMjInIGZpbGw9JyNmZmZmZmYnPuaegei9u+mHjyDCtyDlsYDln5/nvZHogYrlpKnlrqQ8L3RleHQ+CiAgPHRleHQgeD0nNDQwJyB5PScxNTYnIHRleHQtYW5jaG9yPSdtaWRkbGUnIGZvbnQtZmFtaWx5PSdDb25zb2xhcywgTW9uYWNvLCBtb25vc3BhY2UnIGZvbnQtc2l6ZT0nMTQnIGZpbGw9JyNmZmZmZmYnIG9wYWNpdHk9JzAuNzUnPnZlcnNpb24gMS4xLjAgICB8ICAgQ09QWVJJR0hUQFdBTkdZUSAyMDI2PC90ZXh0Pgo8L3N2Zz4K" width="880" alt="SChat banner">
+  <img src="assets/hero.svg" width="880" alt="SChat banner">
 </p>
 
 <br>
 
 <p align="center">
-  <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxMTYnIGhlaWdodD0nMjAnIHJvbGU9J2ltZycgYXJpYS1sYWJlbD0ndmVyc2lvbjogMS4xLjAnPjx0aXRsZT52ZXJzaW9uOiAxLjEuMDwvdGl0bGU+PGxpbmVhckdyYWRpZW50IGlkPSdzJyB4Mj0nMCcgeTI9JzEwMCUnPjxzdG9wIG9mZnNldD0nMCcgc3RvcC1vcGFjaXR5PScuMScgc3RvcC1jb2xvcj0nI2VlZScvPjxzdG9wIG9mZnNldD0nMScgc3RvcC1vcGFjaXR5PScuMScvPjwvbGluZWFyR3JhZGllbnQ+PGNsaXBQYXRoIGlkPSdyJz48cmVjdCB3aWR0aD0nMTE2JyBoZWlnaHQ9JzIwJyByeD0nMycgZmlsbD0nI2ZmZicvPjwvY2xpcFBhdGg+PGcgY2xpcC1wYXRoPSd1cmwoI3IpJz48cmVjdCB3aWR0aD0nNjUnIGhlaWdodD0nMjAnIGZpbGw9JyM1NTUnLz48cmVjdCB4PSc2NScgd2lkdGg9JzUxJyBoZWlnaHQ9JzIwJyBmaWxsPScjMDA3OGQ3Jy8+PHJlY3Qgd2lkdGg9JzExNicgaGVpZ2h0PScyMCcgZmlsbD0ndXJsKCNzKScvPjwvZz48ZyBmaWxsPScjZmZmJyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBmb250LWZhbWlseT0nVmVyZGFuYSxHZW5ldmEsRGVqYVZ1IFNhbnMsc2Fucy1zZXJpZicgZm9udC1zaXplPScxMSc+PHRleHQgeD0nMzIuNScgeT0nMTUnIGZpbGw9JyMwMTAxMDEnIGZpbGwtb3BhY2l0eT0nLjMnPnZlcnNpb248L3RleHQ+PHRleHQgeD0nMzIuNScgeT0nMTQnPnZlcnNpb248L3RleHQ+PHRleHQgeD0nOTAuNScgeT0nMTUnIGZpbGw9JyMwMTAxMDEnIGZpbGwtb3BhY2l0eT0nLjMnPjEuMS4wPC90ZXh0Pjx0ZXh0IHg9JzkwLjUnIHk9JzE0Jz4xLjEuMDwvdGV4dD48L2c+PC9zdmc+Cg==" alt="version 1.1.0">
-  <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc2NycgaGVpZ2h0PScyMCcgcm9sZT0naW1nJyBhcmlhLWxhYmVsPSdDKys6IDE3Jz48dGl0bGU+QysrOiAxNzwvdGl0bGU+PGxpbmVhckdyYWRpZW50IGlkPSdzJyB4Mj0nMCcgeTI9JzEwMCUnPjxzdG9wIG9mZnNldD0nMCcgc3RvcC1vcGFjaXR5PScuMScgc3RvcC1jb2xvcj0nI2VlZScvPjxzdG9wIG9mZnNldD0nMScgc3RvcC1vcGFjaXR5PScuMScvPjwvbGluZWFyR3JhZGllbnQ+PGNsaXBQYXRoIGlkPSdyJz48cmVjdCB3aWR0aD0nNjcnIGhlaWdodD0nMjAnIHJ4PSczJyBmaWxsPScjZmZmJy8+PC9jbGlwUGF0aD48ZyBjbGlwLXBhdGg9J3VybCgjciknPjxyZWN0IHdpZHRoPSczNycgaGVpZ2h0PScyMCcgZmlsbD0nIzU1NScvPjxyZWN0IHg9JzM3JyB3aWR0aD0nMzAnIGhlaWdodD0nMjAnIGZpbGw9JyMwMDU5OWMnLz48cmVjdCB3aWR0aD0nNjcnIGhlaWdodD0nMjAnIGZpbGw9J3VybCgjcyknLz48L2c+PGcgZmlsbD0nI2ZmZicgdGV4dC1hbmNob3I9J21pZGRsZScgZm9udC1mYW1pbHk9J1ZlcmRhbmEsR2VuZXZhLERlamFWdSBTYW5zLHNhbnMtc2VyaWYnIGZvbnQtc2l6ZT0nMTEnPjx0ZXh0IHg9JzE4LjUnIHk9JzE1JyBmaWxsPScjMDEwMTAxJyBmaWxsLW9wYWNpdHk9Jy4zJz5DKys8L3RleHQ+PHRleHQgeD0nMTguNScgeT0nMTQnPkMrKzwvdGV4dD48dGV4dCB4PSc1MicgeT0nMTUnIGZpbGw9JyMwMTAxMDEnIGZpbGwtb3BhY2l0eT0nLjMnPjE3PC90ZXh0Pjx0ZXh0IHg9JzUyJyB5PScxNCc+MTc8L3RleHQ+PC9nPjwvc3ZnPgo=" alt="C++ 17">
-  <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxMDInIGhlaWdodD0nMjAnIHJvbGU9J2ltZycgYXJpYS1sYWJlbD0nYnVpbGQ6IENNYWtlJz48dGl0bGU+YnVpbGQ6IENNYWtlPC90aXRsZT48bGluZWFyR3JhZGllbnQgaWQ9J3MnIHgyPScwJyB5Mj0nMTAwJSc+PHN0b3Agb2Zmc2V0PScwJyBzdG9wLW9wYWNpdHk9Jy4xJyBzdG9wLWNvbG9yPScjZWVlJy8+PHN0b3Agb2Zmc2V0PScxJyBzdG9wLW9wYWNpdHk9Jy4xJy8+PC9saW5lYXJHcmFkaWVudD48Y2xpcFBhdGggaWQ9J3InPjxyZWN0IHdpZHRoPScxMDInIGhlaWdodD0nMjAnIHJ4PSczJyBmaWxsPScjZmZmJy8+PC9jbGlwUGF0aD48ZyBjbGlwLXBhdGg9J3VybCgjciknPjxyZWN0IHdpZHRoPSc1MScgaGVpZ2h0PScyMCcgZmlsbD0nIzU1NScvPjxyZWN0IHg9JzUxJyB3aWR0aD0nNTEnIGhlaWdodD0nMjAnIGZpbGw9JyMwNjRmOGMnLz48cmVjdCB3aWR0aD0nMTAyJyBoZWlnaHQ9JzIwJyBmaWxsPSd1cmwoI3MpJy8+PC9nPjxnIGZpbGw9JyNmZmYnIHRleHQtYW5jaG9yPSdtaWRkbGUnIGZvbnQtZmFtaWx5PSdWZXJkYW5hLEdlbmV2YSxEZWphVnUgU2FucyxzYW5zLXNlcmlmJyBmb250LXNpemU9JzExJz48dGV4dCB4PScyNS41JyB5PScxNScgZmlsbD0nIzAxMDEwMScgZmlsbC1vcGFjaXR5PScuMyc+YnVpbGQ8L3RleHQ+PHRleHQgeD0nMjUuNScgeT0nMTQnPmJ1aWxkPC90ZXh0Pjx0ZXh0IHg9Jzc2LjUnIHk9JzE1JyBmaWxsPScjMDEwMTAxJyBmaWxsLW9wYWNpdHk9Jy4zJz5DTWFrZTwvdGV4dD48dGV4dCB4PSc3Ni41JyB5PScxNCc+Q01ha2U8L3RleHQ+PC9nPjwvc3ZnPgo=" alt="build CMake">
-  <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxMzAnIGhlaWdodD0nMjAnIHJvbGU9J2ltZycgYXJpYS1sYWJlbD0nZGF0YWJhc2U6IFNRTGl0ZSc+PHRpdGxlPmRhdGFiYXNlOiBTUUxpdGU8L3RpdGxlPjxsaW5lYXJHcmFkaWVudCBpZD0ncycgeDI9JzAnIHkyPScxMDAlJz48c3RvcCBvZmZzZXQ9JzAnIHN0b3Atb3BhY2l0eT0nLjEnIHN0b3AtY29sb3I9JyNlZWUnLz48c3RvcCBvZmZzZXQ9JzEnIHN0b3Atb3BhY2l0eT0nLjEnLz48L2xpbmVhckdyYWRpZW50PjxjbGlwUGF0aCBpZD0ncic+PHJlY3Qgd2lkdGg9JzEzMCcgaGVpZ2h0PScyMCcgcng9JzMnIGZpbGw9JyNmZmYnLz48L2NsaXBQYXRoPjxnIGNsaXAtcGF0aD0ndXJsKCNyKSc+PHJlY3Qgd2lkdGg9JzcyJyBoZWlnaHQ9JzIwJyBmaWxsPScjNTU1Jy8+PHJlY3QgeD0nNzInIHdpZHRoPSc1OCcgaGVpZ2h0PScyMCcgZmlsbD0nIzAwM2I1NycvPjxyZWN0IHdpZHRoPScxMzAnIGhlaWdodD0nMjAnIGZpbGw9J3VybCgjcyknLz48L2c+PGcgZmlsbD0nI2ZmZicgdGV4dC1hbmNob3I9J21pZGRsZScgZm9udC1mYW1pbHk9J1ZlcmRhbmEsR2VuZXZhLERlamFWdSBTYW5zLHNhbnMtc2VyaWYnIGZvbnQtc2l6ZT0nMTEnPjx0ZXh0IHg9JzM2JyB5PScxNScgZmlsbD0nIzAxMDEwMScgZmlsbC1vcGFjaXR5PScuMyc+ZGF0YWJhc2U8L3RleHQ+PHRleHQgeD0nMzYnIHk9JzE0Jz5kYXRhYmFzZTwvdGV4dD48dGV4dCB4PScxMDEnIHk9JzE1JyBmaWxsPScjMDEwMTAxJyBmaWxsLW9wYWNpdHk9Jy4zJz5TUUxpdGU8L3RleHQ+PHRleHQgeD0nMTAxJyB5PScxNCc+U1FMaXRlPC90ZXh0PjwvZz48L3N2Zz4K" alt="database SQLite">
-  <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxMzcnIGhlaWdodD0nMjAnIHJvbGU9J2ltZycgYXJpYS1sYWJlbD0ncGxhdGZvcm06IFdpbmRvd3MnPjx0aXRsZT5wbGF0Zm9ybTogV2luZG93czwvdGl0bGU+PGxpbmVhckdyYWRpZW50IGlkPSdzJyB4Mj0nMCcgeTI9JzEwMCUnPjxzdG9wIG9mZnNldD0nMCcgc3RvcC1vcGFjaXR5PScuMScgc3RvcC1jb2xvcj0nI2VlZScvPjxzdG9wIG9mZnNldD0nMScgc3RvcC1vcGFjaXR5PScuMScvPjwvbGluZWFyR3JhZGllbnQ+PGNsaXBQYXRoIGlkPSdyJz48cmVjdCB3aWR0aD0nMTM3JyBoZWlnaHQ9JzIwJyByeD0nMycgZmlsbD0nI2ZmZicvPjwvY2xpcFBhdGg+PGcgY2xpcC1wYXRoPSd1cmwoI3IpJz48cmVjdCB3aWR0aD0nNzInIGhlaWdodD0nMjAnIGZpbGw9JyM1NTUnLz48cmVjdCB4PSc3Micgd2lkdGg9JzY1JyBoZWlnaHQ9JzIwJyBmaWxsPScjMDA3OGQ2Jy8+PHJlY3Qgd2lkdGg9JzEzNycgaGVpZ2h0PScyMCcgZmlsbD0ndXJsKCNzKScvPjwvZz48ZyBmaWxsPScjZmZmJyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBmb250LWZhbWlseT0nVmVyZGFuYSxHZW5ldmEsRGVqYVZ1IFNhbnMsc2Fucy1zZXJpZicgZm9udC1zaXplPScxMSc+PHRleHQgeD0nMzYnIHk9JzE1JyBmaWxsPScjMDEwMTAxJyBmaWxsLW9wYWNpdHk9Jy4zJz5wbGF0Zm9ybTwvdGV4dD48dGV4dCB4PSczNicgeT0nMTQnPnBsYXRmb3JtPC90ZXh0Pjx0ZXh0IHg9JzEwNC41JyB5PScxNScgZmlsbD0nIzAxMDEwMScgZmlsbC1vcGFjaXR5PScuMyc+V2luZG93czwvdGV4dD48dGV4dCB4PScxMDQuNScgeT0nMTQnPldpbmRvd3M8L3RleHQ+PC9nPjwvc3ZnPgo=" alt="platform Windows">
-  <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxNTEnIGhlaWdodD0nMjAnIHJvbGU9J2ltZycgYXJpYS1sYWJlbD0nbGljZW5zZTogQXBhY2hlLTIuMCc+PHRpdGxlPmxpY2Vuc2U6IEFwYWNoZS0yLjA8L3RpdGxlPjxsaW5lYXJHcmFkaWVudCBpZD0ncycgeDI9JzAnIHkyPScxMDAlJz48c3RvcCBvZmZzZXQ9JzAnIHN0b3Atb3BhY2l0eT0nLjEnIHN0b3AtY29sb3I9JyNlZWUnLz48c3RvcCBvZmZzZXQ9JzEnIHN0b3Atb3BhY2l0eT0nLjEnLz48L2xpbmVhckdyYWRpZW50PjxjbGlwUGF0aCBpZD0ncic+PHJlY3Qgd2lkdGg9JzE1MScgaGVpZ2h0PScyMCcgcng9JzMnIGZpbGw9JyNmZmYnLz48L2NsaXBQYXRoPjxnIGNsaXAtcGF0aD0ndXJsKCNyKSc+PHJlY3Qgd2lkdGg9JzY1JyBoZWlnaHQ9JzIwJyBmaWxsPScjNTU1Jy8+PHJlY3QgeD0nNjUnIHdpZHRoPSc4NicgaGVpZ2h0PScyMCcgZmlsbD0nI2QyMjEyOCcvPjxyZWN0IHdpZHRoPScxNTEnIGhlaWdodD0nMjAnIGZpbGw9J3VybCgjcyknLz48L2c+PGcgZmlsbD0nI2ZmZicgdGV4dC1hbmNob3I9J21pZGRsZScgZm9udC1mYW1pbHk9J1ZlcmRhbmEsR2VuZXZhLERlamFWdSBTYW5zLHNhbnMtc2VyaWYnIGZvbnQtc2l6ZT0nMTEnPjx0ZXh0IHg9JzMyLjUnIHk9JzE1JyBmaWxsPScjMDEwMTAxJyBmaWxsLW9wYWNpdHk9Jy4zJz5saWNlbnNlPC90ZXh0Pjx0ZXh0IHg9JzMyLjUnIHk9JzE0Jz5saWNlbnNlPC90ZXh0Pjx0ZXh0IHg9JzEwOCcgeT0nMTUnIGZpbGw9JyMwMTAxMDEnIGZpbGwtb3BhY2l0eT0nLjMnPkFwYWNoZS0yLjA8L3RleHQ+PHRleHQgeD0nMTA4JyB5PScxNCc+QXBhY2hlLTIuMDwvdGV4dD48L2c+PC9zdmc+Cg==" alt="license Apache-2.0">
+  <img src="assets/badge-version.svg" alt="version 1.1.0">
+  <img src="assets/badge-cpp.svg" alt="C++ 17">
+  <img src="assets/badge-cmake.svg" alt="build CMake">
+  <img src="assets/badge-sqlite.svg" alt="database SQLite">
+  <img src="assets/badge-windows.svg" alt="platform Windows">
+  <img src="assets/badge-license.svg" alt="license Apache-2.0">
 </p>
 
 <br>
@@ -25,19 +25,19 @@
 
 ## 核心亮点
 
-|                                                                                                                                                                                                                                                                                                                                                | 亮点        | 说明                                              |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ----------------------------------------------- |
-| <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxOCcgaGVpZ2h0PScxOCcgdmlld0JveD0nMCAwIDI0IDI0JyBmaWxsPSdub25lJyBzdHJva2U9JyMwMDc4ZDcnIHN0cm9rZS13aWR0aD0nMi41JyBzdHJva2UtbGluZWNhcD0ncm91bmQnIHN0cm9rZS1saW5lam9pbj0ncm91bmQnPjxwYXRoIGQ9J00yMCA2IDkgMTdsLTUtNScvPjwvc3ZnPgo=" alt="check"> | 单文件分发     | 仅 `schat.exe` 加运行时生成的 `data/`，零依赖、零安装           |
-| <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxOCcgaGVpZ2h0PScxOCcgdmlld0JveD0nMCAwIDI0IDI0JyBmaWxsPSdub25lJyBzdHJva2U9JyMwMDc4ZDcnIHN0cm9rZS13aWR0aD0nMi41JyBzdHJva2UtbGluZWNhcD0ncm91bmQnIHN0cm9rZS1saW5lam9pbj0ncm91bmQnPjxwYXRoIGQ9J00yMCA2IDkgMTdsLTUtNScvPjwvc3ZnPgo=" alt="check"> | 实时聊天      | WebSocket 推送，图文混合消息、@ 提及、在线列表实时同步               |
-| <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxOCcgaGVpZ2h0PScxOCcgdmlld0JveD0nMCAwIDI0IDI0JyBmaWxsPSdub25lJyBzdHJva2U9JyMwMDc4ZDcnIHN0cm9rZS13aWR0aD0nMi41JyBzdHJva2UtbGluZWNhcD0ncm91bmQnIHN0cm9rZS1saW5lam9pbj0ncm91bmQnPjxwYXRoIGQ9J00yMCA2IDkgMTdsLTUtNScvPjwvc3ZnPgo=" alt="check"> | 内置 SQLite | 按天拆分聊天记录库，保留 7 天自动清理；公告长期保存                     |
-| <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxOCcgaGVpZ2h0PScxOCcgdmlld0JveD0nMCAwIDI0IDI0JyBmaWxsPSdub25lJyBzdHJva2U9JyMwMDc4ZDcnIHN0cm9rZS13aWR0aD0nMi41JyBzdHJva2UtbGluZWNhcD0ncm91bmQnIHN0cm9rZS1saW5lam9pbj0ncm91bmQnPjxwYXRoIGQ9J00yMCA2IDkgMTdsLTUtNScvPjwvc3ZnPgo=" alt="check"> | 文件传输      | 图片 ≤ 10 MB（保留 7 天），大文件 ≤ 512 MB（保留 5 天），带进度条与取消 |
-| <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxOCcgaGVpZ2h0PScxOCcgdmlld0JveD0nMCAwIDI0IDI0JyBmaWxsPSdub25lJyBzdHJva2U9JyMwMDc4ZDcnIHN0cm9rZS13aWR0aD0nMi41JyBzdHJva2UtbGluZWNhcD0ncm91bmQnIHN0cm9rZS1saW5lam9pbj0ncm91bmQnPjxwYXRoIGQ9J00yMCA2IDkgMTdsLTUtNScvPjwvc3ZnPgo=" alt="check"> | 安全加固      | 严格响应头、防注入与路径穿越、消息限速、上传并发限制                      |
-| <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxOCcgaGVpZ2h0PScxOCcgdmlld0JveD0nMCAwIDI0IDI0JyBmaWxsPSdub25lJyBzdHJva2U9JyMwMDc4ZDcnIHN0cm9rZS13aWR0aD0nMi41JyBzdHJva2UtbGluZWNhcD0ncm91bmQnIHN0cm9rZS1saW5lam9pbj0ncm91bmQnPjxwYXRoIGQ9J00yMCA2IDkgMTdsLTUtNScvPjwvc3ZnPgo=" alt="check"> | 秒级部署      | 双击运行即开即用，浏览器访问，无需注册账号                           |
+|                                          | 亮点        | 说明                                              |
+| ---------------------------------------- | --------- | ----------------------------------------------- |
+| <img src="assets/check.svg" alt="check"> | 单文件分发     | 仅 `schat.exe` 加运行时生成的 `data/`，零依赖、零安装           |
+| <img src="assets/check.svg" alt="check"> | 实时聊天      | WebSocket 推送，图文混合消息、@ 提及、在线列表实时同步               |
+| <img src="assets/check.svg" alt="check"> | 内置 SQLite | 按天拆分聊天记录库，保留 7 天自动清理；公告长期保存                     |
+| <img src="assets/check.svg" alt="check"> | 文件传输      | 图片 ≤ 10 MB（保留 7 天），大文件 ≤ 512 MB（保留 5 天），带进度条与取消 |
+| <img src="assets/check.svg" alt="check"> | 安全加固      | 严格响应头、防注入与路径穿越、消息限速、上传并发限制                      |
+| <img src="assets/check.svg" alt="check"> | 秒级部署      | 双击运行即开即用，浏览器访问，无需注册账号                           |
 
 <br>
 
 <p align="center">
-  <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxMjAnIGhlaWdodD0nMTAnIHZpZXdCb3g9JzAgMCAxMjAgMTAnPjxsaW5lIHgxPScwJyB5MT0nNScgeDI9JzQ2JyB5Mj0nNScgc3Ryb2tlPScjYzhkM2UwJyBzdHJva2Utd2lkdGg9JzEuNScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJy8+PHJlY3QgeD0nNTInIHk9JzIuNScgd2lkdGg9JzE2JyBoZWlnaHQ9JzUnIHJ4PScyLjUnIGZpbGw9JyMwMDc4ZDcnLz48bGluZSB4MT0nNzQnIHkxPSc1JyB4Mj0nMTIwJyB5Mj0nNScgc3Ryb2tlPScjYzhkM2UwJyBzdHJva2Utd2lkdGg9JzEuNScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJy8+PC9zdmc+Cg==" alt="">
+  <img src="assets/divider.svg" alt="">
 </p>
 
 ## 快速开始
@@ -47,7 +47,7 @@
 1. 下载 `schat.exe`（或自行编译，见下文）
 2. 双击运行，首次启动会自动创建 `data` 文件夹
 3. 在浏览器打开 `http://127.0.0.1:8080`（默认端口 8080）
-4. 局域网内其他电脑访问 `http://<服务器IP>:8080`（启动时控制台会显示本机可用地址）
+4. 局域网内其他电脑访问 `http://<服务器IP>:8080`（启动时控制台会输出本机可用地址）
 
 > **提示：** 若服务器部署在有防火墙的机器上，请放行对应 TCP 端口。
 
@@ -74,7 +74,7 @@
 <br>
 
 <p align="center">
-  <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxMjAnIGhlaWdodD0nMTAnIHZpZXdCb3g9JzAgMCAxMjAgMTAnPjxsaW5lIHgxPScwJyB5MT0nNScgeDI9JzQ2JyB5Mj0nNScgc3Ryb2tlPScjYzhkM2UwJyBzdHJva2Utd2lkdGg9JzEuNScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJy8+PHJlY3QgeD0nNTInIHk9JzIuNScgd2lkdGg9JzE2JyBoZWlnaHQ9JzUnIHJ4PScyLjUnIGZpbGw9JyMwMDc4ZDcnLz48bGluZSB4MT0nNzQnIHkxPSc1JyB4Mj0nMTIwJyB5Mj0nNScgc3Ryb2tlPScjYzhkM2UwJyBzdHJva2Utd2lkdGg9JzEuNScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJy8+PC9zdmc+Cg==" alt="">
+  <img src="assets/divider.svg" alt="">
 </p>
 
 ## 功能一览
@@ -95,7 +95,7 @@
 <br>
 
 <p align="center">
-  <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxMjAnIGhlaWdodD0nMTAnIHZpZXdCb3g9JzAgMCAxMjAgMTAnPjxsaW5lIHgxPScwJyB5MT0nNScgeDI9JzQ2JyB5Mj0nNScgc3Ryb2tlPScjYzhkM2UwJyBzdHJva2Utd2lkdGg9JzEuNScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJy8+PHJlY3QgeD0nNTInIHk9JzIuNScgd2lkdGg9JzE2JyBoZWlnaHQ9JzUnIHJ4PScyLjUnIGZpbGw9JyMwMDc4ZDcnLz48bGluZSB4MT0nNzQnIHkxPSc1JyB4Mj0nMTIwJyB5Mj0nNScgc3Ryb2tlPScjYzhkM2UwJyBzdHJva2Utd2lkdGg9JzEuNScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJy8+PC9zdmc+Cg==" alt="">
+  <img src="assets/divider.svg" alt="">
 </p>
 
 ## 数据目录（data/）
@@ -116,7 +116,7 @@
 <br>
 
 <p align="center">
-  <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxMjAnIGhlaWdodD0nMTAnIHZpZXdCb3g9JzAgMCAxMjAgMTAnPjxsaW5lIHgxPScwJyB5MT0nNScgeDI9JzQ2JyB5Mj0nNScgc3Ryb2tlPScjYzhkM2UwJyBzdHJva2Utd2lkdGg9JzEuNScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJy8+PHJlY3QgeD0nNTInIHk9JzIuNScgd2lkdGg9JzE2JyBoZWlnaHQ9JzUnIHJ4PScyLjUnIGZpbGw9JyMwMDc4ZDcnLz48bGluZSB4MT0nNzQnIHkxPSc1JyB4Mj0nMTIwJyB5Mj0nNScgc3Ryb2tlPScjYzhkM2UwJyBzdHJva2Utd2lkdGg9JzEuNScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJy8+PC9zdmc+Cg==" alt="">
+  <img src="assets/divider.svg" alt="">
 </p>
 
 ## 从源码构建
@@ -164,6 +164,7 @@ cmake --build build -j 8
 SChat/
 ├── CMakeLists.txt          # CMake 构建脚本
 ├── auto.bat                # Windows 一键编译脚本
+├── assets/                 # README 内嵌 SVG 图片素材
 ├── src/                    # 服务端源码 (C++17)
 │   ├── main.cpp            # 程序入口
 │   ├── app.cpp / app.h     # HTTP/WebSocket 服务、API、会话管理
@@ -197,7 +198,7 @@ SChat/
 <br>
 
 <p align="center">
-  <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxMjAnIGhlaWdodD0nMTAnIHZpZXdCb3g9JzAgMCAxMjAgMTAnPjxsaW5lIHgxPScwJyB5MT0nNScgeDI9JzQ2JyB5Mj0nNScgc3Ryb2tlPScjYzhkM2UwJyBzdHJva2Utd2lkdGg9JzEuNScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJy8+PHJlY3QgeD0nNTInIHk9JzIuNScgd2lkdGg9JzE2JyBoZWlnaHQ9JzUnIHJ4PScyLjUnIGZpbGw9JyMwMDc4ZDcnLz48bGluZSB4MT0nNzQnIHkxPSc1JyB4Mj0nMTIwJyB5Mj0nNScgc3Ryb2tlPScjYzhkM2UwJyBzdHJva2Utd2lkdGg9JzEuNScgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJy8+PC9zdmc+Cg==" alt="">
+  <img src="assets/divider.svg" alt="">
 </p>
 
 ## 常见问题
@@ -212,7 +213,7 @@ SChat/
 
 **编译出的 exe 体积是多少？**
 
-当前版本编译后首次运行总占用空间约 1.8 MB。
+当前版本 `schat.exe` 约 1.8 MB。
 
 **系统要求？**
 
@@ -234,5 +235,5 @@ Windows（使用 WinSock2 API），暂无跨平台支持。
 <br>
 
 <p align="center">
-  <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc4ODAnIGhlaWdodD0nNTYnIHZpZXdCb3g9JzAgMCA4ODAgNTYnPgogIDxyZWN0IHdpZHRoPSc4ODAnIGhlaWdodD0nNTYnIGZpbGw9JyMwMDc4ZDcnLz4KICA8dGV4dCB4PSc0NDAnIHk9JzM1JyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBmb250LWZhbWlseT0nTWljcm9zb2Z0IFlhSGVpLCBQaW5nRmFuZyBTQywgc2Fucy1zZXJpZicgZm9udC1zaXplPScxNicgZmlsbD0nI2ZmZmZmZic+U0NoYXQgwrcg5p6B6L276YeP5bGA5Z+f572R6IGK5aSp5a6kIMK3IENPUFlSSUdIVEBXQU5HWVEgMjAyNjwvdGV4dD4KPC9zdmc+Cg==" width="880" alt="SChat footer">
+  <img src="assets/footer.svg" width="880" alt="SChat footer">
 </p>

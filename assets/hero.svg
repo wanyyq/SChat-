@@ -1,0 +1,6 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='880' height='180' viewBox='0 0 880 180'>
+  <rect width='880' height='180' fill='#0078d7'/>
+  <text x='440' y='84' text-anchor='middle' font-family='Segoe UI, Arial, sans-serif' font-size='64' font-weight='600' fill='#ffffff'>SChat</text>
+  <text x='440' y='124' text-anchor='middle' font-family='Microsoft YaHei, PingFang SC, sans-serif' font-size='22' fill='#ffffff'>仅1.8MB的局域网聊天室</text>
+  <text x='440' y='156' text-anchor='middle' font-family='Consolas, Monaco, monospace' font-size='14' fill='#ffffff' opacity='0.75'>version 1.1.0   |   COPYRIGHT@WANYYQ 2026</text>
+</svg>
