@@ -3,6 +3,9 @@
 #include <vector>
 #include <cstdint>
 
+// Chat history retention (days): used by sweeps and history lookups alike
+constexpr int kChatKeepDays = 7;
+
 // Chat message record
 struct MsgRec {
     int64_t id;

@@ -243,6 +243,10 @@ function connectWs() {
       case 'msg':
       case 'file':
         renderMessage(j, true, false);
+        notifyIncoming();
+        break;
+      case 'sys':
+        renderSystem(j.text || '');
         break;
       case 'ack':
         markSent(j.mid);
@@ -298,6 +302,68 @@ function scheduleReconnect() {
 function sendWs(obj) {
   if (!state.ws || state.ws.readyState !== 1) return false;
   try { state.ws.send(JSON.stringify(obj)); return true; } catch (e) { return false; }
+}
+
+/* ---------------- 系统提示 / 消息通知 ---------------- */
+
+// 居中淡灰色背景的系统提示
+function renderSystem(text) {
+  const row = document.createElement('div');
+  row.className = 'flex justify-center py-1';
+  const pill = document.createElement('span');
+  pill.className = 'rounded-full bg-line/35 px-3.5 py-1 text-[11px] text-muted';
+  pill.textContent = text;
+  row.appendChild(pill);
+  appendMsgEl(row, true);
+}
+
+const BASE_TITLE = 'SChat';
+let unreadCount = 0;
+
+function notifyIncoming() {
+  if (!document.hasFocus()) {
+    unreadCount++;
+    document.title = '(' + unreadCount + '条新消息) | ' + BASE_TITLE;
+    playNotifySound();
+  }
+}
+
+function restoreTitle() {
+  if (unreadCount) {
+    unreadCount = 0;
+    document.title = BASE_TITLE;
+  }
+}
+
+// 浏览器限制: 音频只能在用户点击后才能播放, 这里借用户必然会点的按钮解锁
+let notifAudio = null;
+
+function ensureNotifyAudio() {
+  if (notifAudio) {
+    try {
+      const p = notifAudio.play();
+      if (p && p.then) p.then(() => { notifAudio.pause(); notifAudio.currentTime = 0; }).catch(() => {});
+    } catch (e) {}
+    return;
+  }
+  try {
+    notifAudio = new Audio('sound.mp3');
+    notifAudio.volume = 0.8;
+    notifAudio.preload = 'auto';
+    const p = notifAudio.play();
+    if (p && p.then) p.then(() => { notifAudio.pause(); notifAudio.currentTime = 0; }).catch(() => {});
+  } catch (e) {
+    notifAudio = null;
+  }
+}
+
+function playNotifySound() {
+  if (!notifAudio) return;
+  try {
+    notifAudio.currentTime = 0;
+    const p = notifAudio.play();
+    if (p && p.catch) p.catch(() => {});
+  } catch (e) {}
 }
 
 /* ---------------- 消息渲染 ---------------- */
@@ -551,10 +617,10 @@ function renderMessage(m, animate, showSelf) {
 
 function statusEl(kind) {
   const el = document.createElement('span');
+  el.className = 'msg-status';
   const ic = document.createElement('i');
   ic.className = 'inline-block h-3 w-3 align-[-2px] ' + (kind === 'sending' ? 'animate-spin' : '');
   if (kind === 'sending') ic.dataset.lucide = 'loader-2';
-  else if (kind === 'sent') ic.dataset.lucide = 'check';
   else ic.dataset.lucide = 'alert-triangle';
   el.appendChild(ic);
   lucide.createIcons({}, el);
@@ -624,8 +690,8 @@ function markSent(mid) {
   clearTimeout(st.timer);
   st.done = true;
   state.sending.delete(mid);
-  const ic = st.row.querySelector('i');
-  if (ic) { ic.dataset.lucide = 'check'; ic.classList.remove('animate-spin'); lucide.createIcons({}, st.row); }
+  const el = st.row.querySelector('.msg-status');
+  if (el) el.remove();
 }
 
 function markFailed() {
@@ -1035,6 +1101,16 @@ function bindEvents() {
   $('#nick-input').addEventListener('input', onNickInput);
   $('#nick-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') doLogin(); });
   $('#pass-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') doLogin(); });
+
+  // 浏览器音频解锁: 借用户必点的按钮/任意点击, 只解锁一次
+  doLogin = (function (orig) {
+    return function () { ensureNotifyAudio(); return orig.apply(this, arguments); };
+  })(doLogin);
+  document.addEventListener('click', ensureNotifyAudio, { once: true });
+
+  // 回到页面时恢复标题
+  window.addEventListener('focus', restoreTitle);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) restoreTitle(); });
 
   $('#send-btn').addEventListener('click', sendMessage);
   $('#msg-input').addEventListener('input', autosize);

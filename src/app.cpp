@@ -23,6 +23,8 @@ static std::string g_dataDir;
 static std::string g_serverName;
 static int g_port = 8080;
 static std::string g_adminPass = "admins";
+static SOCKET g_listener = INVALID_SOCKET; // closed by the console thread to trigger a restart
+static const char* kVersion = "1.1.0";
 
 struct Session;
 static CRITICAL_SECTION g_lock; // guards maps
@@ -55,7 +57,6 @@ static const std::vector<std::string> kFileExts = {
 
 static const int64_t kMaxImage = 10LL * 1024 * 1024;
 static const int64_t kMaxFile = 512LL * 1024 * 1024;
-static const int kChatKeepDays = 7;
 static const int kImageKeepDays = 7;
 static const int kFileKeepDays = 5;
 
@@ -382,6 +383,14 @@ static void notify_anns() {
     broadcast_json(json_dump(j));
 }
 
+// Broadcast an ephemeral system notice (join/leave/restart/admin say) to all clients
+static void broadcast_sys(const std::string& text) {
+    Json j = Json::obj();
+    j.put("op", Json::str("sys"));
+    j.put("text", Json::str(text));
+    broadcast_json(json_dump(j));
+}
+
 static void kick_session(Session* s) {
     SOCKET so = INVALID_SOCKET;
     EnterCriticalSection(&s->lock);
@@ -656,9 +665,17 @@ static void handle_api_login(NetConn* c, const HttpReq& req, const std::string& 
     notify_users();
 }
 
-static void handle_api_logout(NetConn* c, const HttpReq& req) {
+static void handle_api_logout(NetConn* c, const HttpReq& req, std::string& pending) {
+    // Always consume the request body (the web UI sends "{}"). If it is left
+    // unread (e.g. 401 early return), the leftover bytes corrupt the next
+    // request on this keep-alive connection -> spurious "HTTP 405" on login.
+    if (req.contentLength > 0) {
+        std::string dummy;
+        if (!read_body(c, pending, dummy, req.contentLength)) return;
+    }
     Session* s = session_by_token(session_token(req));
     if (!s) { response_json(c, 401, err_json("no session")); return; }
+    std::string nick = s->nick; // copy before drop
     EnterCriticalSection(&g_lock);
     g_sessions.erase(s->token);
     auto it = g_byNick.find(tolower_ascii(s->nick));
@@ -668,6 +685,7 @@ static void handle_api_logout(NetConn* c, const HttpReq& req) {
     s->drop();
     response_json(c, 200, ok_json());
     notify_users();
+    broadcast_sys(nick + " 离开了聊天室");
 }
 
 static void handle_api_state(NetConn* c, const HttpReq& req) {
@@ -774,7 +792,12 @@ static void handle_api_ann_update(NetConn* c, const HttpReq& req, const std::str
     notify_anns();
 }
 
-static void handle_api_ann_delete(NetConn* c, const HttpReq& req, int64_t id) {
+static void handle_api_ann_delete(NetConn* c, const HttpReq& req, std::string& pending, int64_t id) {
+    // drain any request body so it cannot leak into the next request
+    if (req.contentLength > 0) {
+        std::string dummy;
+        if (!read_body(c, pending, dummy, req.contentLength)) return;
+    }
     Session* s = session_by_token(session_token(req));
     if (!s) { response_json(c, 401, err_json("no session")); return; }
     AnnRec a;
@@ -1117,6 +1140,7 @@ static void handle_ws_connection(NetConn* c, Session* s, SOCKET raw) {
     snap.put("online", onl);
     ws_send_text(c, json_dump(snap));
     notify_users();
+    broadcast_sys(s->nick + " 加入了聊天室");
 
     int opcode = 0;
     std::string payload;
@@ -1202,7 +1226,10 @@ static void handle_ws_connection(NetConn* c, Session* s, SOCKET raw) {
         if (it != g_byNick.end() && it->second == s) g_byNick.erase(it);
         bool last = g_sessions.find(s->token) != g_sessions.end();
         LeaveCriticalSection(&g_lock);
-        if (last) notify_users();
+        if (last) {
+            notify_users();
+            broadcast_sys(s->nick + " 离开了聊天室");
+        }
     }
     s->drop();
 }
@@ -1215,6 +1242,7 @@ static std::string res_content_type(const std::string& url) {
     if (url == "/") return "text/html; charset=utf-8";
     if (url.size() > 3 && url.compare(url.size() - 3, 3, ".js") == 0) return "text/javascript; charset=utf-8";
     if (url.size() > 4 && url.compare(url.size() - 4, 4, ".css") == 0) return "text/css; charset=utf-8";
+    if (url.size() > 4 && url.compare(url.size() - 4, 4, ".mp3") == 0) return "audio/mpeg";
     if (url.size() > 5 && url.compare(url.size() - 5, 5, ".woff") == 0) return "font/woff";
     return "application/octet-stream";
 }
@@ -1275,7 +1303,7 @@ static void connection_thread(SOCKET raw) {
 
         if (req.method == "GET") {
             if (req.path == "/") { serve_static(c, "/"); continue; }
-            if (req.path == "/app.js" || req.path == "/style.css" || req.path.compare(0, 11, "/resources/") == 0) {
+            if (req.path == "/app.js" || req.path == "/style.css" || req.path == "/sound.mp3" || req.path.compare(0, 11, "/resources/") == 0) {
                 serve_static(c, req.path);
                 continue;
             }
@@ -1292,15 +1320,15 @@ static void connection_thread(SOCKET raw) {
 
         if (req.method == "POST") {
             if (req.path == "/api/login") {
-                if (req.contentLength < 0 || req.contentLength > 1024 * 1024) { response_status(c, 413); continue; }
+                if (req.contentLength < 0 || req.contentLength > 1024 * 1024) { response_status(c, 413); break; }
                 std::string body;
                 if (!read_body(c, pending, body, req.contentLength)) break;
                 handle_api_login(c, req, body);
                 continue;
             }
-            if (req.path == "/api/logout") { handle_api_logout(c, req); continue; }
+            if (req.path == "/api/logout") { handle_api_logout(c, req, pending); continue; }
             if (req.path == "/api/announcements") {
-                if (req.contentLength < 0 || req.contentLength > 1024 * 1024) { response_status(c, 413); continue; }
+                if (req.contentLength < 0 || req.contentLength > 1024 * 1024) { response_status(c, 413); break; }
                 std::string body;
                 if (!read_body(c, pending, body, req.contentLength)) break;
                 handle_api_ann_create(c, req, body);
@@ -1308,9 +1336,15 @@ static void connection_thread(SOCKET raw) {
             }
             if (req.path == "/api/upload/image" || req.path == "/api/upload/file") {
                 std::string kind = req.path == "/api/upload/image" ? "image" : "file";
+                int64_t cap = kind == "image" ? kMaxImage : kMaxFile;
+                if (req.contentLength < 0 || req.contentLength > cap) {
+                    response_json(c, 413, err_json("文件大小超限"));
+                    break; // oversized body must not stay in the connection buffer
+                }
                 handle_api_upload(c, req, kind, pending);
                 continue;
             }
+            if (req.contentLength > 0) break; // unread body would corrupt the next request
             response_status(c, 404);
             continue;
         }
@@ -1319,12 +1353,13 @@ static void connection_thread(SOCKET raw) {
             if (req.path.compare(0, 19, "/api/announcements/") == 0) {
                 int64_t id = parse_id(req.path.substr(19));
                 if (id <= 0) { response_status(c, 404); continue; }
-                if (req.contentLength < 0 || req.contentLength > 1024 * 1024) { response_status(c, 413); continue; }
+                if (req.contentLength < 0 || req.contentLength > 1024 * 1024) { response_status(c, 413); break; }
                 std::string body;
                 if (!read_body(c, pending, body, req.contentLength)) break;
                 handle_api_ann_update(c, req, body, id);
                 continue;
             }
+            if (req.contentLength > 0) break; // unread body would corrupt the next request
             response_status(c, 404);
             continue;
         }
@@ -1333,9 +1368,10 @@ static void connection_thread(SOCKET raw) {
             if (req.path.compare(0, 19, "/api/announcements/") == 0) {
                 int64_t id = parse_id(req.path.substr(19));
                 if (id <= 0) { response_status(c, 404); continue; }
-                handle_api_ann_delete(c, req, id);
+                handle_api_ann_delete(c, req, pending, id);
                 continue;
             }
+            if (req.contentLength > 0) break; // unread body would corrupt the next request
             response_status(c, 404);
             continue;
         }
@@ -1352,10 +1388,146 @@ static void connection_thread(SOCKET raw) {
             continue;
         }
 
+        if (req.contentLength > 0) break; // unread body would corrupt the next request
         response_status(c, 405);
     }
 
     net_close(c);
+}
+
+// ---------------------------------------------------------------------------
+// Console commands
+// ---------------------------------------------------------------------------
+
+static std::string acp_to_utf8(const std::string& s); // defined below (Server entry)
+
+static void console_print_help() {
+    printf("  ===== SChat 服务器命令 =====\n");
+    printf("  help        显示本帮助\n");
+    printf("  online      查看当前在线人数\n");
+    printf("  list        列出当前在线用户\n");
+    printf("  say <内容>  向所有用户发送系统提示\n");
+    printf("  delete <a>  清除 a 天以前的聊天记录 (a=0..4)\n");
+    printf("              a=0 时清除全部聊天数据, 清除后自动重启服务器\n");
+    printf("  copyright   查看版本与版权信息\n");
+    printf("  =============================\n");
+}
+
+static int console_count_online() {
+    int n = 0;
+    EnterCriticalSection(&g_lock);
+    for (auto& kv : g_byNick) if (kv.second && kv.second->wsAlive) n++;
+    LeaveCriticalSection(&g_lock);
+    return n;
+}
+
+static void console_list_online() {
+    std::vector<std::string> nicks;
+    EnterCriticalSection(&g_lock);
+    for (auto& kv : g_byNick) if (kv.second && kv.second->wsAlive) nicks.push_back(kv.second->nick);
+    LeaveCriticalSection(&g_lock);
+    if (nicks.empty()) { printf("  当前无人在线\n"); return; }
+    printf("  当前在线 %d 人:\n", (int)nicks.size());
+    for (size_t i = 0; i < nicks.size(); i++) printf("    %2d. %s\n", (int)(i + 1), nicks[i].c_str());
+}
+
+static bool restart_server() {
+    char exe[MAX_PATH];
+    DWORD n = GetModuleFileNameA(NULL, exe, MAX_PATH);
+    if (n == 0 || n >= MAX_PATH) return false;
+    STARTUPINFOA si;
+    ZeroMemory(&si, sizeof(si));
+    si.cb = sizeof(si);
+    PROCESS_INFORMATION pi;
+    ZeroMemory(&pi, sizeof(pi));
+    if (!CreateProcessA(exe, NULL, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi)) return false;
+    CloseHandle(pi.hThread);
+    CloseHandle(pi.hProcess);
+    return true;
+}
+
+static void console_cmd_delete(int a) {
+    if (a == 0) {
+        int chat = db_sweep_chat(g_dataDir, 0);
+        int files = db_sweep_files(0, 0);
+        db_clean_tmp(g_dataDir, 0);
+        printf("  已清除全部聊天数据: 聊天记录 %d 个数据库, 上传文件 %d 个, 临时文件已清空\n", chat, files);
+        printf("  (公告与配置文件保留)\n");
+    } else {
+        int chat = db_sweep_chat(g_dataDir, a);
+        printf("  已清除 %d 天以前的聊天记录, 共删除 %d 个数据库文件\n", a, chat);
+    }
+    printf("  正在自动重启服务器...\n");
+    fflush(stdout);
+    broadcast_sys("服务器需要重启 可能会要求重新登录");
+    Sleep(500);
+    if (restart_server()) {
+        printf("  新进程已启动, 本进程即将退出\n");
+        fflush(stdout);
+        SOCKET ls = g_listener;
+        g_listener = INVALID_SOCKET;
+        if (ls != INVALID_SOCKET) closesocket(ls); // unblocks the accept loop
+    } else {
+        printf("  重启失败: 无法创建新进程, 请手动重启服务器\n");
+        fflush(stdout);
+    }
+}
+
+static DWORD WINAPI console_thread_fn(LPVOID) {
+    printf("  输入 help 查看命令列表\n");
+    printf("> ");
+    fflush(stdout);
+    char line[1024];
+    while (fgets(line, sizeof(line), stdin)) {
+        std::string s = trim(line);
+        if (!s.empty()) {
+            std::string cmd = s;
+            std::string arg;
+            size_t sp = s.find(' ');
+            if (sp != std::string::npos) {
+                cmd = s.substr(0, sp);
+                arg = trim(s.substr(sp + 1));
+            }
+            if (cmd == "help") console_print_help();
+            else if (cmd == "online") printf("  当前在线人数: %d\n", console_count_online());
+            else if (cmd == "list") console_list_online();
+            else if (cmd == "say") {
+                std::string msg = strip_all_controls(arg);
+                if (msg.empty()) printf("  用法: say <内容>  (向所有用户发送系统提示)\n");
+                else if (msg.size() > 500) printf("  内容过长: 最多 500 字符\n");
+                else { broadcast_sys(msg); printf("  已发送系统提示\n"); }
+            }
+            else if (cmd == "delete") {
+                if (arg.empty()) {
+                    printf("  用法: delete <a>  (a=0 清除全部, a=1..4 清除 a 天以前的聊天记录)\n");
+                } else {
+                    bool ok = !arg.empty() && arg.size() <= 4;
+                    int a = 0;
+                    if (ok) { for (char ch : arg) if (ch < '0' || ch > '9') { ok = false; break; } }
+                    if (ok) a = atoi(arg.c_str());
+                    if (!ok || a < 0 || a > 4) {
+                        printf("  参数错误: a 必须为 0..4 的整数 (0=全部, 1..4=保留天数)\n");
+                    } else {
+                        console_cmd_delete(a);
+                        if (g_listener == INVALID_SOCKET) return 0; // server is restarting
+                    }
+                }
+            }
+            else if (cmd == "copyright") {
+                printf("  SChat 聊天室服务器\n");
+                printf("  版本: %s\n", kVersion);
+                printf("  版权: COPYRIGHT@WANGYQ 2026\n");
+                printf("  服务器名称: %s\n", g_serverName.c_str());
+                printf("  端口: %d\n", g_port);
+                printf("  数据目录: %s\n", acp_to_utf8(g_dataDir).c_str());
+            }
+            else printf("  未知命令: %s (输入 help 查看帮助)\n", cmd.c_str());
+        }
+        if (g_listener == INVALID_SOCKET) return 0; // server is restarting
+        printf("> ");
+        fflush(stdout);
+    }
+    return 0;
 }
 
 // ---------------------------------------------------------------------------
@@ -1504,6 +1676,7 @@ int server_run(const std::string& exeDir) {
         return 1;
     }
     if (listen(listener, 128) != 0) { printf("listen failed\n"); closesocket(listener); return 1; }
+    g_listener = listener;
 
     db_sweep_chat(g_dataDir, kChatKeepDays);
     db_sweep_files(kImageKeepDays, kFileKeepDays);
@@ -1526,6 +1699,9 @@ int server_run(const std::string& exeDir) {
     printf("  数据目录: %s\n", acp_to_utf8(g_dataDir).c_str());
     printf("============================================\n");
     fflush(stdout);
+
+    HANDLE cin = CreateThread(NULL, 0, console_thread_fn, NULL, 0, NULL);
+    (void)cin;
 
     for (;;) {
         SOCKET s = accept(listener, NULL, NULL);

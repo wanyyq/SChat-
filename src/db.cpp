@@ -87,9 +87,7 @@ bool db_today_chat_path(const std::string& dataDir, std::string& out) {
     return true;
 }
 
-static bool open_chat(const std::string& dataDir, sqlite3** db) {
-    std::string path;
-    db_today_chat_path(dataDir, path);
+static bool open_chat_file(const std::string& path, sqlite3** db) {
     if (open_db(path, db) != SQLITE_OK) return false;
     sqlite3_busy_timeout(*db, 5000);
     if (!exec(*db, "CREATE TABLE IF NOT EXISTS messages(id INTEGER PRIMARY KEY AUTOINCREMENT,"
@@ -99,6 +97,12 @@ static bool open_chat(const std::string& dataDir, sqlite3** db) {
         return false;
     }
     return true;
+}
+
+static bool open_chat(const std::string& dataDir, sqlite3** db) {
+    std::string path;
+    db_today_chat_path(dataDir, path);
+    return open_chat_file(path, db);
 }
 
 bool db_insert_message(const std::string& dataDir, const std::string& mid, const std::string& sender,
@@ -121,26 +125,37 @@ bool db_insert_message(const std::string& dataDir, const std::string& mid, const
 }
 
 bool db_recent_messages(const std::string& dataDir, int limit, std::vector<MsgRec>& out) {
-    sqlite3* db = NULL;
-    std::string path;
-    db_today_chat_path(dataDir, path);
-    if (!file_exists(path)) return true; // no chat yet today
-    if (!open_chat(dataDir, &db)) return false;
-    sqlite3_stmt* st = prep(db, "SELECT id, mid, sender, content, ts FROM messages ORDER BY id DESC LIMIT ?1;");
-    if (!st) { sqlite3_close(db); return false; }
-    sqlite3_bind_int(st, 1, limit);
-    while (sqlite3_step(st) == SQLITE_ROW) {
-        MsgRec m;
-        m.id = (int64_t)sqlite3_column_int64(st, 0);
-        m.mid = (const char*)sqlite3_column_text(st, 1);
-        m.sender = (const char*)sqlite3_column_text(st, 2);
-        m.content = (const char*)sqlite3_column_text(st, 3);
-        m.ts = (int64_t)sqlite3_column_int64(st, 4);
-        out.push_back(m);
+    // Walk back from today through the retention window so that messages from
+    // previous days (still stored on disk) are visible after a new day begins.
+    std::vector<MsgRec> all;
+    int64_t now = now_s();
+    for (int back = 0; back < kChatKeepDays && (int)all.size() < limit; back++) {
+        std::string path = dataDir + "\\chat\\" + date_str(now - (int64_t)back * 86400) + ".db";
+        if (!file_exists(path)) continue;
+        sqlite3* db = NULL;
+        if (!open_chat_file(path, &db)) continue;
+        int need = limit - (int)all.size();
+        sqlite3_stmt* st = prep(db, "SELECT id, mid, sender, content, ts FROM messages ORDER BY id DESC LIMIT ?1;");
+        if (st) {
+            sqlite3_bind_int(st, 1, need);
+            while (sqlite3_step(st) == SQLITE_ROW) {
+                MsgRec m;
+                m.id = (int64_t)sqlite3_column_int64(st, 0);
+                m.mid = (const char*)sqlite3_column_text(st, 1);
+                m.sender = (const char*)sqlite3_column_text(st, 2);
+                m.content = (const char*)sqlite3_column_text(st, 3);
+                m.ts = (int64_t)sqlite3_column_int64(st, 4);
+                all.push_back(m);
+            }
+            sqlite3_finalize(st);
+        }
+        sqlite3_close(db);
     }
-    sqlite3_finalize(st);
-    sqlite3_close(db);
-    std::reverse(out.begin(), out.end());
+    std::sort(all.begin(), all.end(), [](const MsgRec& a, const MsgRec& b) {
+        if (a.ts != b.ts) return a.ts < b.ts;
+        return a.id < b.id;
+    });
+    out = all;
     return true;
 }
 
@@ -266,7 +281,8 @@ int db_sweep_chat(const std::string& dataDir, int keepDays) {
     if (h != INVALID_HANDLE_VALUE) {
         do {
             std::string name = fd.cFileName;
-            if (name.size() == 10 && name[4] == '-' && name[7] == '-') {
+            // "YYYY-MM-DD.db" -> 13 chars, date prefix at [0,10)
+            if (name.size() == 13 && name[4] == '-' && name[7] == '-') {
                 time_t t = 0;
                 struct tm tmv;
                 memset(&tmv, 0, sizeof(tmv));

@@ -16,6 +16,7 @@ set(RES_FILES
   "/=${CMAKE_CURRENT_SOURCE_DIR}/page/index.html"
   "/app.js=${CMAKE_CURRENT_SOURCE_DIR}/page/app.js"
   "/style.css=${CMAKE_CURRENT_SOURCE_DIR}/page/style.css"
+  "/sound.mp3=${CMAKE_CURRENT_SOURCE_DIR}/page/sound.mp3"
   "/resources/tailwindcss.min.js=${CMAKE_CURRENT_SOURCE_DIR}/page/resources/tailwindcss.min.js"
   "/resources/lucide.min.js=${CMAKE_CURRENT_SOURCE_DIR}/page/resources/lucide.min.js"
   "/resources/gsap.min.js=${CMAKE_CURRENT_SOURCE_DIR}/page/resources/gsap.min.js"
@@ -26,6 +27,7 @@ set(RES_DEPS
   ${CMAKE_CURRENT_SOURCE_DIR}/page/index.html
   ${CMAKE_CURRENT_SOURCE_DIR}/page/app.js
   ${CMAKE_CURRENT_SOURCE_DIR}/page/style.css
+  ${CMAKE_CURRENT_SOURCE_DIR}/page/sound.mp3
   ${CMAKE_CURRENT_SOURCE_DIR}/page/resources/tailwindcss.min.js
   ${CMAKE_CURRENT_SOURCE_DIR}/page/resources/lucide.min.js
   ${CMAKE_CURRENT_SOURCE_DIR}/page/resources/gsap.min.js
